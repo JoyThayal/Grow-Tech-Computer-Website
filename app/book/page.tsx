@@ -136,9 +136,25 @@ function BookingCanvas() {
         },
       ]);
 
+      // ✅ নোটিফিকেশন যুক্ত কোড:
       if (error) {
         alert("Booking failed: " + error.message);
       } else {
+        fetch("/api/notify-booking", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: name.trim(),
+            phone: phone.trim(),
+            email: email.trim(),
+            service: `${isCyberCafe ? "Cyber Cafe" : "Hardware Repair"} - ${service || "Direct Counter"}`,
+            packageName: issue || "General Service",
+            price: exactPrice
+              ? decodeURIComponent(exactPrice)
+              : "₹100 (Counter Pay)",
+          }),
+        }).catch((err) => console.error("Notification failed:", err));
+
         setShowSuccessModal(true);
       }
     } catch (err: unknown) {
