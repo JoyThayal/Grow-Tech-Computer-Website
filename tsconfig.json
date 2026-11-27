@@ -31,7 +31,8 @@
     "**/*.mts",
     "components/ui/SpotlightCard.jsx",
     "components/common/SmoothScroll.jsx",
-    "app/home-sections/HowItWorks.tsx"
-, "app/book/page.jsx"  ],
+    "components/home-sections/HowItWorks.tsx",
+    "app/book/page.jsx"
+  ],
   "exclude": ["node_modules"]
 }

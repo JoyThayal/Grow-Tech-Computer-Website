@@ -1,10 +1,10 @@
-import Hero from "./home-sections/Hero";
-import Services from "./home-sections/Services";
-import HowItWorks from "./home-sections/HowItWorks";
-import WhyChooshUs from "./home-sections/WhyChooshUs";
-import RatesRolodex from "./home-sections/RatesRolodex";
-import BeforeAfter from "./home-sections/BeforeAfter";
-import Testimonial from "./home-sections/Testimonial";
+import Hero from "../components/home-sections/Hero";
+import Services from "../components/home-sections/Services";
+import HowItWorks from "../components/home-sections/HowItWorks";
+import WhyChooshUs from "../components/home-sections/WhyChooshUs";
+import RatesRolodex from "../components/home-sections/RatesRolodex";
+import BeforeAfter from "../components/home-sections/BeforeAfter";
+import Testimonial from "../components/home-sections/Testimonial";
 export default function HomePage() {
   return (
     <main>
