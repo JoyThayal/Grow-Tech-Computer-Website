@@ -25,8 +25,8 @@ const servicesCards = [
   },
   {
     id: 3,
-    title: "Sharp Prints",
-    desc: "High-resolution color prints, urgent document xerox, lamination, and instant digital scanning ready in seconds.",
+    title: "Printer Repair",
+    desc: "Quick fixes for paper jams, ink refilling, cartridge issues, and roller or head servicing for all printer models.",
     boxClass: "lg:col-span-1 lg:row-span-1 flex-col justify-between",
   },
   {

@@ -40,7 +40,7 @@ export default function Navbar() {
         <div className="flex items-center justify-center gap-2 sm:gap-3">
           <Link href="/">
             <Image
-              src="/images/g.png"
+              src="/images/logo.png"
               width={90}
               height={90}
               alt="Logo"

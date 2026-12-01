@@ -6,8 +6,8 @@ interface BookingSummaryProps {
   service: string | null;
   issue: string | null;
   exactPrice: string | null;
-  assignedDay: string;
-  assignedSlot: string;
+  assignedDay?: string;
+  assignedSlot?: string;
   theme: {
     text: string;
     bgGlow: string;
@@ -20,9 +20,25 @@ export default function BookingSummary({
   issue,
   exactPrice,
   assignedDay,
-  assignedSlot,
   theme,
 }: BookingSummaryProps) {
+  // 📅 যেদিন বুকিং করছে সেদিনের তারিখ এবং ২ দিন পরের সম্ভাব্য তারিখ বের করা
+  const today = new Date();
+  const formattedBookingDate =
+    assignedDay ||
+    today.toLocaleDateString("en-IN", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    });
+
+  const estTargetDate = new Date(today);
+  estTargetDate.setDate(today.getDate() + 2);
+  const formattedTargetDate = estTargetDate.toLocaleDateString("en-IN", {
+    day: "2-digit",
+    month: "short",
+  });
+
   return (
     <div className="space-y-4">
       {/* Recap Card */}
@@ -52,7 +68,7 @@ export default function BookingSummary({
         </div>
       </div>
 
-      {/* Date & Time Slot */}
+      {/* Booking Date & Est. 2 Days Delivery */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
         <div className="p-4 rounded-2xl bg-white/60 backdrop-blur-lg border border-white/50 shadow-md flex items-center gap-3">
           <div
@@ -62,10 +78,10 @@ export default function BookingSummary({
           </div>
           <div>
             <span className="text-[11px] font-mono uppercase tracking-wider text-slate-400 block">
-              Assigned Date
+              Booking Date
             </span>
             <span className="text-sm font-bold text-slate-800">
-              {assignedDay}
+              {formattedBookingDate}
             </span>
           </div>
         </div>
@@ -78,10 +94,13 @@ export default function BookingSummary({
           </div>
           <div>
             <span className="text-[11px] font-mono uppercase tracking-wider text-slate-400 block">
-              Assigned Time Window
+              Est. Completion
             </span>
             <span className="text-sm font-bold text-slate-800">
-              {assignedSlot}
+              Within 2 Days{" "}
+              <span className="text-xs font-medium text-slate-500">
+                (By {formattedTargetDate})
+              </span>
             </span>
           </div>
         </div>

@@ -4,15 +4,13 @@ import React, { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import {
-  Phone,
   Mail,
   MapPin,
   Clock,
   ShieldCheck,
-  Zap,
   ArrowUpRight,
   Download,
-  Copy,
+  Share2,
   Check,
 } from "lucide-react";
 import {
@@ -63,11 +61,11 @@ const socials = [
 
 const emptySubscribe = () => () => {};
 
-// 🖼️ তোমার public ফোল্ডারে রাখা QR ছবির নাম এখানে দাও
+// 🖼️ তোমার public ফোল্ডারে রাখা QR ছবির নাম
 const QR_IMAGE_PATH = "/images/qr-code.png";
 
 export default function Footer() {
-  const [copied, setCopied] = useState(false);
+  const [sharedStatus, setSharedStatus] = useState<"idle" | "copied">("idle");
 
   // 🌐 ব্রাউজার থেকে নিরাপদে আসল ওয়েবসাইট URL নেওয়া
   const siteUrl = useSyncExternalStore(
@@ -76,12 +74,83 @@ export default function Footer() {
     () => "https://growtech-computer.vercel.app",
   );
 
-  // 📋 ওয়েবসাইট লিংক কপি করার ফাংশন
-  const handleCopyLink = async () => {
+  // 📤 QR ছবির ক্যাপশনে লেখা ও লিংকসহ WhatsApp-এ শেয়ার করার ফাংশন
+  const handleShareWithQR = async () => {
+    const shareTitle = "Grow Tech Computer Solutions";
+    const shareText = `🖥️ *Grow Tech Computer Solutions*\nSales, Repairing & Cyber Cafe in Madhyamgram, Kolkata.\n\n🔗 Visit Website: ${siteUrl}`;
+
+    // পিসির Windows Share মেনু টেক্সট কেটে দিলেও ব্যাকগ্রাউন্ডে ক্যাপশনটা কপি হয়ে থাকবে
+    if (typeof navigator !== "undefined" && navigator.clipboard) {
+      navigator.clipboard.writeText(shareText).catch(() => {});
+    }
+
     try {
-      await navigator.clipboard.writeText(siteUrl);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      // ১. ছবিটিকে Canvas-এ এঁকে ১০০% খাঁটি image/png ফাইল তৈরি করা
+      const img = new window.Image();
+      img.crossOrigin = "anonymous";
+      img.src = QR_IMAGE_PATH;
+
+      await new Promise((resolve, reject) => {
+        img.onload = resolve;
+        img.onerror = reject;
+      });
+
+      const canvas = document.createElement("canvas");
+      canvas.width = img.naturalWidth || 512;
+      canvas.height = img.naturalHeight || 512;
+      const ctx = canvas.getContext("2d");
+
+      if (ctx) {
+        // স্বচ্ছ ব্যাকগ্রাউন্ড থাকলে সাদা করে দেওয়া যাতে WhatsApp ডার্ক মোডেও QR ভালোভাবে স্ক্যান হয়
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      }
+
+      const blob: Blob | null = await new Promise((resolve) =>
+        canvas.toBlob(resolve, "image/png"),
+      );
+
+      if (blob) {
+        const qrFile = new File([blob], "growtech-computer-qr.png", {
+          type: "image/png",
+        });
+
+        // ২. মোবাইলে 'files' ও 'text' দিলে WhatsApp লেখাটিকে ছবির Caption বানিয়ে দেয়
+        if (
+          typeof navigator !== "undefined" &&
+          navigator.canShare &&
+          navigator.canShare({ files: [qrFile] })
+        ) {
+          await navigator.share({
+            title: shareTitle,
+            text: shareText,
+            files: [qrFile],
+          });
+          return;
+        }
+      }
+
+      // ৩. ফাইল শেয়ার সাপোর্ট না করলে শুধু টেক্সট ও লিংক শেয়ার করবে
+      if (typeof navigator !== "undefined" && navigator.share) {
+        await navigator.share({
+          title: shareTitle,
+          text: shareText,
+          url: siteUrl,
+        });
+        return;
+      }
+    } catch (err) {
+      if (err instanceof Error && err.name === "AbortError") {
+        return;
+      }
+    }
+
+    // ৪. একদম পুরনো ব্রাউজারের জন্য ব্যাকআপ কপি ও বাটন ফিডব্যাক
+    try {
+      await navigator.clipboard.writeText(shareText);
+      setSharedStatus("copied");
+      setTimeout(() => setSharedStatus("idle"), 2000);
     } catch {
       const textArea = document.createElement("textarea");
       textArea.value = siteUrl;
@@ -89,69 +158,27 @@ export default function Footer() {
       textArea.select();
       document.execCommand("copy");
       document.body.removeChild(textArea);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      setSharedStatus("copied");
+      setTimeout(() => setSharedStatus("idle"), 2000);
     }
   };
 
   return (
     <footer className="w-full bg-[#0a0b0e] text-neutral-400 border-t border-neutral-800/80 pt-10 sm:pt-14 md:pt-16 pb-8 sm:pb-10 px-4 sm:px-8 md:px-12 lg:px-16 font-sans selection:bg-cyan-500 selection:text-black">
       <div className="max-w-7xl mx-auto">
-        {/* ================= CTA ব্যানার ================= */}
-        <div className="bg-linear-to-r from-neutral-900 via-neutral-900/90 to-[#0e171b] border border-neutral-800 hover:border-cyan-500/30 transition-colors p-5 sm:p-7 md:p-9 rounded-3xl mb-10 sm:mb-14 flex flex-col md:flex-row items-center justify-between gap-6 shadow-2xl">
-          <div className="space-y-2 text-center md:text-left flex flex-col items-center md:items-start max-w-xl">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-400 text-xs font-semibold tracking-wide">
-              <Zap className="w-3.5 h-3.5 shrink-0" /> FAST TECH SUPPORT & CYBER
-              CARE
-            </div>
-            <h3 className="text-xl sm:text-2xl md:text-3xl font-bold text-white tracking-tight">
-              Facing Hardware or Online Service Issues?
-            </h3>
-            <p className="text-neutral-400 text-xs sm:text-sm">
-              Walk into our counter in Madhyamgram or connect via WhatsApp for
-              immediate assistance.
-            </p>
-          </div>
-
-          <div className="flex flex-col sm:flex-row w-full md:w-auto gap-3 shrink-0">
-            <a
-              href="https://wa.me/918902709631"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full sm:w-auto px-5 py-3 rounded-xl bg-[#25D366] hover:bg-[#20ba59] text-white font-bold text-sm transition-all active:scale-95 flex items-center justify-center gap-2 shadow-lg shadow-[#25D366]/20"
-            >
-              {/* WhatsApp Icon */}
-              <svg
-                className="w-4 h-4 fill-current shrink-0"
-                viewBox="0 0 24 24"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
-              </svg>
-              <span>WhatsApp</span>
-            </a>
-
-            <a
-              href="tel:+918902709631"
-              className="w-full sm:w-auto px-5 py-3 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-white text-sm font-semibold transition-all border border-neutral-700 hover:border-cyan-500/50 active:scale-95 flex items-center justify-center gap-2"
-            >
-              <Phone className="w-4 h-4 text-cyan-400 shrink-0" />
-              <span>Call Us</span>
-            </a>
-          </div>
-        </div>
-
         {/* ================= মূল কলাম গ্রিড ================= */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8 pb-10 sm:pb-12 border-b border-neutral-800/80 w-full min-w-0">
           {/* ১. ব্র্যান্ড, সোশ্যাল আইকন ও Grow Tech Digital লিংক */}
           <div className="sm:col-span-2 lg:col-span-4 space-y-4 text-left min-w-0">
-            <Link
-              href="/"
-              className="text-2xl font-black text-white tracking-tight inline-block"
-            >
-              GROW{" "}
-              <span className="text-cyan-400 drop-shadow-[0_0_12px_rgba(34,211,238,0.4)]">
-                TECH
+            <Link href="/" className="inline-flex flex-col group">
+              <span className="text-2xl font-black text-white tracking-tight leading-none">
+                GROW{" "}
+                <span className="text-cyan-400 drop-shadow-[0_0_12px_rgba(34,211,238,0.4)]">
+                  TECH
+                </span>
+              </span>
+              <span className="text-[10px] font-mono font-semibold tracking-[0.26em] text-neutral-400 group-hover:text-cyan-400/90 transition-colors uppercase mt-1.5">
+                COMPUTER SOLUTIONS
               </span>
             </Link>
             <p className="text-xs sm:text-sm leading-relaxed max-w-sm text-neutral-400">
@@ -230,7 +257,7 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* ৪. ঠিকানা ও QR কোড শেয়ার কার্ড */}
+          {/* ৪. ঠিকানা ও QR কোড শেয়ার কার্ড */}
           <div className="sm:col-span-2 lg:col-span-4 space-y-4 min-w-0">
             <h4 className="text-xs sm:text-sm font-semibold uppercase text-white tracking-wider">
               Shop Address & Share
@@ -256,7 +283,7 @@ export default function Footer() {
               </div>
             </div>
 
-            {/* 📱 Responsive QR Code + Save & Copy Website Link Card */}
+            {/* 📱 Responsive QR Code + Save & Share with QR Card */}
             <div className="pt-1 flex items-center gap-3.5 rounded-2xl border border-neutral-800/90 bg-neutral-900/80 p-3 w-full max-w-sm">
               <div className="relative h-16 w-16 sm:h-18 sm:w-18 shrink-0 overflow-hidden rounded-xl bg-white p-1.5 shadow-md">
                 <Image
@@ -290,18 +317,18 @@ export default function Footer() {
 
                   <button
                     type="button"
-                    onClick={handleCopyLink}
-                    className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-neutral-700 bg-neutral-800/90 px-2.5 py-1 text-[11px] font-semibold text-neutral-200 transition-all hover:border-neutral-600 hover:bg-neutral-800 active:scale-95 cursor-pointer"
+                    onClick={handleShareWithQR}
+                    className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-semibold text-emerald-300 transition-all hover:bg-emerald-500/20 active:scale-95 cursor-pointer"
                   >
-                    {copied ? (
+                    {sharedStatus === "copied" ? (
                       <>
                         <Check className="h-3 w-3 text-emerald-400 shrink-0" />
-                        <span className="text-emerald-400">Copied!</span>
+                        <span>Link Copied!</span>
                       </>
                     ) : (
                       <>
-                        <Copy className="h-3 w-3 text-neutral-400 shrink-0" />
-                        <span>Copy Link</span>
+                        <Share2 className="h-3 w-3 shrink-0" />
+                        <span>Share</span>
                       </>
                     )}
                   </button>

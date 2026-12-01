@@ -14,7 +14,9 @@ function BookingCanvas() {
   const params = useSearchParams();
   const { getCoordinates, detecting } = useGeolocation();
 
-  const [submitting, setSubmitting] = useState(false);
+  const [submittingMode, setSubmittingMode] = useState<
+    "whatsapp" | "email" | null
+  >(null);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const [waLink, setWaLink] = useState("");
   const [waBlocked, setWaBlocked] = useState(false);
@@ -52,8 +54,16 @@ function BookingCanvas() {
       : "bg-gradient-to-r from-[#cb784a] to-[#d9885b] hover:from-[#b5673d] hover:to-[#cb784a] shadow-[#cb784a]/20",
   };
 
-  const assignedDay = "Monday, 14 Sept 2026";
-  const assignedSlot = "04:00 PM - 05:00 PM";
+  // 📅 ডাইনামিক আজকের তারিখ ও ২ দিন পরের সম্ভাব্য সময়
+  const today = new Date();
+  const assignedDay = today.toLocaleDateString("en-IN", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+  const targetDate = new Date(today);
+  targetDate.setDate(today.getDate() + 2);
+  const assignedSlot = `Est. Within 2 Days (By ${targetDate.toLocaleDateString("en-IN", { day: "2-digit", month: "short" })})`;
 
   // ডাইনামিক Google Maps লিংক জেনারেট করা
   const liveMapsLink = coords
@@ -76,9 +86,14 @@ function BookingCanvas() {
     );
   };
 
-  const handleBookingSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  // কমন বুকিং প্রসেস ফাংশন (WhatsApp এবং Email দুই মোডের জন্যই কাজ করবে)
+  const processBooking = async (mode: "whatsapp" | "email") => {
     setPhoneError(null);
+
+    if (!name.trim()) {
+      alert("Please enter your full name.");
+      return;
+    }
 
     const indianPhoneRegex = /^[6-9]\d{9}$/;
     if (!indianPhoneRegex.test(phone.trim())) {
@@ -87,7 +102,8 @@ function BookingCanvas() {
       );
       return;
     }
-    setSubmitting(true);
+
+    setSubmittingMode(mode);
 
     try {
       const serviceTitle = `${isCyberCafe ? "Cyber Cafe" : "Hardware Repair"} - ${service || "Direct Counter"}`;
@@ -96,7 +112,8 @@ function BookingCanvas() {
         ? decodeURIComponent(exactPrice)
         : "₹100 (Counter Pay)";
 
-      fetch("/api/notify-booking", {
+      // ১. ব্যাকএন্ড API-এ ইমেইল নোটিফিকেশন পাঠানো
+      const apiResponse = await fetch("/api/notify-booking", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -110,29 +127,50 @@ function BookingCanvas() {
           price: finalPrice,
           assignedDay,
           assignedSlot,
+          bookingMode: mode,
         }),
-      }).catch((err) => console.error("Notification error:", err));
+      });
 
+      if (!apiResponse.ok && mode === "email") {
+        throw new Error("Failed to send booking email. Please try again.");
+      }
+
+      // ২. WhatsApp লিংক সবসময় তৈরি রাখা (Success Modal-এও কাজে লাগবে)
       const whatsappNumber = "918902709631";
       const waText = `Hello *Grow Tech*! I want to book a service:\n\n• *Name:* ${name.trim()}\n• *Phone:* ${phone.trim()}\n• *Service:* ${serviceTitle}\n• *Issue/Task:* ${taskTitle}\n• *Est. Price:* ${finalPrice}${location.trim() ? `\n• *Location:* ${location.trim()}` : ""}${liveMapsLink && coords ? `\n• *GPS Pin:* ${liveMapsLink}` : ""}${message.trim() ? `\n• *Note:* ${message.trim()}` : ""}`;
 
       const generatedUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(waText)}`;
       setWaLink(generatedUrl);
 
-      const popup = window.open(generatedUrl, "_blank");
-      if (!popup || popup.closed || typeof popup.closed === "undefined") {
-        setWaBlocked(true);
+      // ৩. ইউজার যদি WhatsApp বাটনে ক্লিক করে থাকে তবেই WhatsApp ওপেন করবে
+      if (mode === "whatsapp") {
+        const popup = window.open(generatedUrl, "_blank");
+        if (!popup || popup.closed || typeof popup.closed === "undefined") {
+          setWaBlocked(true);
+        } else {
+          setWaBlocked(false);
+        }
       } else {
         setWaBlocked(false);
       }
 
+      // ৪. কনফার্মেশন মডাল দেখানো
       setShowSuccessModal(true);
     } catch (err: unknown) {
       const errorMessage = err instanceof Error ? err.message : String(err);
       alert("Error: " + errorMessage);
     } finally {
-      setSubmitting(false);
+      setSubmittingMode(null);
     }
+  };
+
+  const handleBookingSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    processBooking("whatsapp");
+  };
+
+  const handleEmailBookingSubmit = () => {
+    processBooking("email");
   };
 
   return (
@@ -177,8 +215,8 @@ function BookingCanvas() {
             Confirm Your <span className={theme.text}>Service Request</span>
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 max-w-xl">
-            Complete your details below to reserve your priority slot and
-            connect directly with our desk on WhatsApp.
+            Complete your details below to reserve your priority slot via
+            WhatsApp or instant Email confirmation.
           </p>
 
           <div className="pt-2">
@@ -225,7 +263,8 @@ function BookingCanvas() {
             message={message}
             setMessage={setMessage}
             onSubmit={handleBookingSubmit}
-            submitting={submitting}
+            onEmailSubmit={handleEmailBookingSubmit}
+            submittingMode={submittingMode}
             theme={theme}
           />
         </div>
@@ -234,7 +273,7 @@ function BookingCanvas() {
       {/* Minimal Footer */}
       <footer className="relative z-10 border-t border-slate-200/80 pt-5 max-w-4xl mx-auto w-full flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
         <span className="font-mono text-[11px] tracking-wider uppercase text-slate-400">
-          Grow Tech Ganganagar · Madhyamgram · Zero Advance Required
+          Grow Tech Katakhal · Madhyamgram · Zero Advance Required
         </span>
         <div className="flex items-center gap-2 text-slate-600 font-medium">
           <ShieldCheck className="w-4 h-4 text-[#25D366] shrink-0" />

@@ -56,7 +56,7 @@ export default function BookingSuccessModal({
           <p className="text-xs sm:text-sm text-slate-500 leading-relaxed">
             {isWaBlocked
               ? "Your request is registered. Tap below to open WhatsApp and send your booking summary."
-              : "Your service request has been received by Grow Tech Barrackpore. Our team will reach out shortly."}
+              : "Your service request has been received by Grow Tech Madhyamgram. Our team will reach out shortly."}
           </p>
         </div>
 
@@ -71,13 +71,13 @@ export default function BookingSuccessModal({
           <div className="h-px bg-slate-200/50" />
           <div className="flex items-center justify-between">
             <span className="text-slate-400 flex items-center gap-1.5">
-              <Calendar className="w-3.5 h-3.5 text-slate-400" /> Date
+              <Calendar className="w-3.5 h-3.5 text-slate-400" /> Booking Date
             </span>
             <span className="font-medium text-slate-800">{assignedDay}</span>
           </div>
           <div className="flex items-center justify-between">
             <span className="text-slate-400 flex items-center gap-1.5">
-              <Clock className="w-3.5 h-3.5 text-slate-400" /> Time Slot
+              <Clock className="w-3.5 h-3.5 text-slate-400" /> Est. Delivery
             </span>
             <span className="font-medium text-slate-800">{assignedSlot}</span>
           </div>

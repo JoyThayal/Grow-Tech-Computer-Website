@@ -9,6 +9,7 @@ import {
   Loader2,
   ExternalLink,
   LocateFixed,
+  Mail,
 } from "lucide-react";
 
 interface BookingFormProps {
@@ -27,7 +28,8 @@ interface BookingFormProps {
   message: string;
   setMessage: (v: string) => void;
   onSubmit: (e: React.FormEvent) => void;
-  submitting: boolean;
+  onEmailSubmit?: () => void;
+  submittingMode: "whatsapp" | "email" | null;
   theme: {
     text: string;
     button: string;
@@ -64,9 +66,22 @@ export default function BookingForm({
   message,
   setMessage,
   onSubmit,
-  submitting,
+  onEmailSubmit,
+  submittingMode,
   theme,
 }: BookingFormProps) {
+  const isBusy = submittingMode !== null;
+
+  const handleEmailClick = (e: React.MouseEvent<HTMLButtonElement>) => {
+    const form = e.currentTarget.form;
+    if (form && !form.reportValidity()) {
+      return;
+    }
+    if (onEmailSubmit) {
+      onEmailSubmit();
+    }
+  };
+
   return (
     <form onSubmit={onSubmit} className="space-y-6">
       <div className="space-y-5">
@@ -106,6 +121,7 @@ export default function BookingForm({
                 const onlyNums = e.target.value.replace(/\D/g, "").slice(0, 10);
                 setPhone(onlyNums);
               }}
+              minLength={10}
               maxLength={10}
               required
               className={`w-full bg-slate-50/70 border rounded-xl px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-all focus:bg-white focus:ring-4 ${
@@ -153,13 +169,12 @@ export default function BookingForm({
 
           <input
             type="text"
-            placeholder="Street, Landmark, or Locality (e.g., Barrackpore)"
+            placeholder="Street, Landmark, or Locality (e.g., Katakhal, Madhyamgram)"
             value={location}
             onChange={(e) => setLocation(e.target.value)}
             className="w-full bg-slate-50/70 border border-slate-200/90 rounded-xl px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-all focus:bg-white focus:border-slate-400 focus:ring-4 focus:ring-slate-900/5"
           />
 
-          {/* Location Status / Error / Map Link */}
           {locationError && (
             <p className="text-[11px] text-rose-600 font-medium">
               {locationError}
@@ -201,26 +216,53 @@ export default function BookingForm({
         </div>
       </div>
 
-      {/* Real WhatsApp Brand Color Submit Button */}
+      {/* Dual Submit Buttons: শুধুমাত্র ক্লিক করা বাটনটিই ঘুরবে */}
       <div className="pt-2 space-y-2.5">
-        <button
-          type="submit"
-          disabled={submitting}
-          className="group w-full sm:w-auto min-w-72 flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-xl bg-linear-to-r from-[#25D366] to-[#1ebe5d] hover:from-[#20bd5a] hover:to-[#18a850] text-white font-semibold text-sm transition-all duration-300 shadow-lg shadow-[#25D366]/25 active:scale-[0.99] cursor-pointer disabled:opacity-60"
-        >
-          {submitting ? (
-            <Loader2 className="w-4 h-4 animate-spin" />
-          ) : (
-            <>
-              <WhatsAppIcon className="w-4.5 h-4.5" />
-              <span>Confirm & Send on WhatsApp</span>
-              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-            </>
-          )}
-        </button>
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+          {/* ১. WhatsApp বাটন */}
+          <button
+            type="submit"
+            disabled={isBusy}
+            className="group flex-1 sm:flex-initial sm:min-w-60 flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl bg-linear-to-r from-[#25D366] to-[#1ebe5d] hover:from-[#20bd5a] hover:to-[#18a850] text-white font-semibold text-sm transition-all duration-300 shadow-lg shadow-[#25D366]/25 active:scale-[0.99] cursor-pointer disabled:opacity-60"
+          >
+            {submittingMode === "whatsapp" ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin shrink-0" />
+                <span>Opening WhatsApp...</span>
+              </>
+            ) : (
+              <>
+                <WhatsAppIcon className="w-4.5 h-4.5 shrink-0" />
+                <span>Send on WhatsApp</span>
+                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform shrink-0" />
+              </>
+            )}
+          </button>
+
+          {/* ২. Email বাটন */}
+          <button
+            type="button"
+            onClick={handleEmailClick}
+            disabled={isBusy}
+            className="group flex-1 sm:flex-initial sm:min-w-52 flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm transition-all duration-300 shadow-lg shadow-slate-900/15 active:scale-[0.99] cursor-pointer disabled:opacity-60"
+          >
+            {submittingMode === "email" ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin text-cyan-400 shrink-0" />
+                <span>Sending Email...</span>
+              </>
+            ) : (
+              <>
+                <Mail className="w-4 h-4 text-cyan-400 shrink-0" />
+                <span>Send via Email</span>
+              </>
+            )}
+          </button>
+        </div>
+
         <p className="text-[11px] text-slate-400">
-          Instant booking confirmation · Redirects directly to our official
-          WhatsApp desk.
+          Choose WhatsApp for instant chat or Email to send formal booking
+          details.
         </p>
       </div>
     </form>

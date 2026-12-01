@@ -20,24 +20,40 @@ export function useGeolocation() {
 
     navigator.geolocation.getCurrentPosition(
       async ({ coords }) => {
-        const { latitude: lat, longitude: lng } = coords;
+        const lat = Number(coords.latitude.toFixed(6));
+        const lng = Number(coords.longitude.toFixed(6));
+        const accuracy = coords.accuracy; // মিটারে নিখুঁত মাপ
+
+        // 💻 পিসি/ল্যাপটপে GPS চিপ না থাকায় ISP-এর ভুল লোকেশন (যেমন Bidhannagar) ব্লক করা হলো
+        if (accuracy > 1000) {
+          setDetecting(false);
+          onError(
+            "Your PC/Wi-Fi network doesn't have exact GPS. Please type your area/landmark manually (or try from a mobile phone).",
+          );
+          return;
+        }
+
         try {
           const res = await fetch(
-            `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&accept-language=en&addressdetails=1`,
+            `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lng}&localityLanguage=en`,
           );
           const data = await res.json();
-          const addr = data.address || {};
+
           const parts = [
-            addr.road || addr.neighbourhood,
-            addr.suburb || addr.residential,
-            addr.city || addr.town || "Kolkata",
+            data.locality,
+            data.city !== data.locality ? data.city : "",
+            data.principalSubdivision,
           ].filter(Boolean);
 
-          const locationName = `${[...new Set(parts)].join(", ")}${addr.postcode ? ` - ${addr.postcode}` : ""}`;
-          onSuccess({ locationName, lat, lng });
+          const cleanAddress = [...new Set(parts)].join(", ");
+          const fullLocation = data.postcode
+            ? `${cleanAddress} - ${data.postcode}`
+            : cleanAddress || "Current GPS Location Attached";
+
+          onSuccess({ locationName: fullLocation, lat, lng });
         } catch {
           onSuccess({
-            locationName: `${lat.toFixed(4)}, ${lng.toFixed(4)}`,
+            locationName: "Current GPS Location Attached",
             lat,
             lng,
           });
@@ -48,17 +64,17 @@ export function useGeolocation() {
       (err) => {
         setDetecting(false);
         switch (err.code) {
-          case 1: // PERMISSION_DENIED
+          case 1:
             onError(
               "Location access was blocked by you. Please tap the Tune/Sliders icon near your browser address bar, set Location to 'Allow', and refresh the page.",
             );
             break;
-          case 2: // POSITION_UNAVAILABLE
+          case 2:
             onError(
               "Unable to detect your device GPS signal. Please turn on your phone's Location service and try again.",
             );
             break;
-          case 3: // TIMEOUT
+          case 3:
             onError(
               "Location request timed out. Please check your network connection and try again.",
             );
@@ -70,7 +86,7 @@ export function useGeolocation() {
             break;
         }
       },
-      { timeout: 12000, enableHighAccuracy: true, maximumAge: 10000 },
+      { timeout: 12000, enableHighAccuracy: true, maximumAge: 0 },
     );
   };
 

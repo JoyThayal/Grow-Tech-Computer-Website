@@ -113,105 +113,163 @@ export default function TestimonialSection() {
     (_, i) => trustPillars[(start + i) % total],
   );
 
+  const isMobile = cardsCount === 1;
+  const isTablet = cardsCount === 2;
+
   return (
     <section
       id="why-trust-us"
-      className="w-full bg-[#f8fafc] border-t border-slate-200/70 py-16 md:py-20 px-5 sm:px-8 md:px-14 select-none transform-[translateZ(0)]"
+      className="w-full bg-[#f8fafc] border-t border-slate-200/70 py-14 sm:py-16 md:py-20 px-4 sm:px-8 md:px-14 select-none transform-[translateZ(0)] overflow-hidden"
     >
       <div className="max-w-7xl mx-auto">
-        {/* হেডার (উপরের সেকশনগুলোর সাথে একদম ম্যাচিং) */}
-        <div className="max-w-2xl mb-8 md:mb-10 text-center sm:text-left">
-          <span className="inline-block text-[11px] font-mono uppercase tracking-widest text-slate-600 bg-white border border-slate-200/80 px-3 py-1 rounded-full shadow-2xs mb-3">
-            OUR PROMISE TO YOU
-          </span>
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-slate-900 mb-2 md:mb-3">
-            Why Customers Trust Us
-          </h2>
-          <p className="text-slate-500 text-xs sm:text-sm leading-relaxed">
-            Simple booking, zero advance payment, and direct local support from
-            our Kasemi, Madhyamgram desk.
-          </p>
+        {/* হেডার ও টপ নেভিগেশন */}
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 md:mb-10">
+          <div className="max-w-2xl text-center sm:text-left">
+            <span className="inline-block text-[10px] sm:text-[11px] font-mono uppercase tracking-widest text-slate-600 bg-white border border-slate-200/80 px-3 py-1 rounded-full shadow-2xs mb-2.5 sm:mb-3">
+              OUR PROMISE TO YOU
+            </span>
+            <h2 className="text-2xl sm:text-4xl md:text-5xl font-bold tracking-tight text-slate-900 mb-2">
+              Why Customers Trust Us
+            </h2>
+            <p className="text-slate-500 text-xs sm:text-sm leading-relaxed">
+              Simple booking, zero advance payment, and direct local support
+              from our Katakhal, Madhyamgram desk.
+            </p>
+          </div>
+
+          {/* ডেস্কটপ ও ট্যাবলেট কন্ট্রোল বাটন */}
+          <div className="hidden sm:flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => slide(-1)}
+              aria-label="Previous slide"
+              className="w-10 h-10 rounded-xl bg-white border border-slate-200 text-slate-800 flex items-center justify-center shadow-xs hover:bg-slate-900 hover:text-white transition-colors active:scale-90 cursor-pointer"
+            >
+              <ChevronLeft className="w-5 h-5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => slide(1)}
+              aria-label="Next slide"
+              className="w-10 h-10 rounded-xl bg-white border border-slate-200 text-slate-800 flex items-center justify-center shadow-xs hover:bg-slate-900 hover:text-white transition-colors active:scale-90 cursor-pointer"
+            >
+              <ChevronRight className="w-5 h-5" />
+            </button>
+          </div>
         </div>
 
+        {/* কার্ড কন্টেইনার */}
         <div className="relative">
-          {/* স্ক্রল বাটন */}
-          <button
-            type="button"
-            onClick={() => slide(-1)}
-            aria-label="Previous slide"
-            className="absolute -left-2 sm:-left-4 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white border border-slate-200 text-slate-800 flex items-center justify-center shadow-md hover:bg-slate-900 hover:text-white transition-all active:scale-90 cursor-pointer"
+          <div
+            className={`${
+              isMobile
+                ? "min-h-68 flex"
+                : isTablet
+                  ? "h-80 grid grid-cols-2 gap-4"
+                  : "h-88 flex gap-4 contain-paint"
+            } py-1`}
           >
-            <ChevronLeft className="w-5 h-5" />
-          </button>
-          <button
-            type="button"
-            onClick={() => slide(1)}
-            aria-label="Next slide"
-            className="absolute -right-2 sm:-right-4 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white border border-slate-200 text-slate-800 flex items-center justify-center shadow-md hover:bg-slate-900 hover:text-white transition-all active:scale-90 cursor-pointer"
-          >
-            <ChevronRight className="w-5 h-5" />
-          </button>
-
-          {/* কার্ডের ফ্রেম (ক্লিন হোয়াইট-গ্লাস প্রিমিয়াম থিম) */}
-          <div className="h-80 sm:h-84 md:h-88 flex gap-3 sm:gap-4 overflow-hidden py-2 contain-paint">
             {visibleCards.map((item, idx) => {
-              const isExpanded = active === idx;
+              const isExpanded = isMobile || isTablet || active === idx;
               const Icon = item.icon;
+
               return (
                 <div
                   key={`${item.id}-${start}-${idx}`}
-                  onMouseEnter={() => setActive(idx)}
-                  onClick={() => setActive(idx)}
-                  className={`relative h-full rounded-2xl sm:rounded-3xl overflow-hidden cursor-pointer bg-white border transition-all duration-500 ease-[cubic-bezier(0.25,1,0.5,1)] will-change-[flex-grow] ${
-                    cardsCount === 1
-                      ? "flex-1 w-full border-slate-200 shadow-md"
-                      : isExpanded
-                        ? `flex-2 ${item.activeBorder} shadow-xl`
-                        : "flex-[1.4] min-w-35 sm:min-w-45 border-slate-200/80 shadow-xs"
+                  onMouseEnter={() => !isMobile && !isTablet && setActive(idx)}
+                  onClick={() => !isMobile && !isTablet && setActive(idx)}
+                  className={`relative rounded-2xl sm:rounded-3xl overflow-hidden cursor-pointer bg-white border p-5 sm:p-6 flex flex-col justify-between will-change-[flex-grow] transition-[flex-grow] duration-500 ease-[cubic-bezier(0.25,1,0.5,1)] ${
+                    isMobile
+                      ? "w-full border-slate-200/90 shadow-md"
+                      : isTablet
+                        ? "h-full border-slate-200/90 shadow-sm"
+                        : isExpanded
+                          ? `h-full flex-2 ${item.activeBorder} shadow-xl`
+                          : "h-full flex-[1.35] min-w-0 border-slate-200/80 shadow-xs"
                   }`}
                 >
-                  {/* টপ আইকন ও ট্যাগ */}
-                  <div className="absolute top-5 left-5 right-5 flex items-center justify-between z-10 pointer-events-none">
+                  {/* টপ আইকন ও ব্যাজ */}
+                  <div className="flex items-center justify-between gap-2 pointer-events-none">
                     <div
-                      className={`w-11 h-11 rounded-2xl bg-slate-50 border border-slate-200/70 flex items-center justify-center ${item.accent}`}
+                      className={`w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-slate-50 border border-slate-200/70 flex items-center justify-center shrink-0 ${item.accent}`}
                     >
                       <Icon className="w-5 h-5" />
                     </div>
                     <span
-                      className={`text-[10px] font-mono font-semibold tracking-wider uppercase px-2.5 py-1 rounded-full border ${item.badgeBg}`}
+                      className={`text-[9px] sm:text-[10px] font-mono font-semibold tracking-wider uppercase px-2.5 py-1 rounded-full border shrink-0 ${item.badgeBg}`}
                     >
                       {item.tag}
                     </span>
                   </div>
 
-                  {/* টেক্সট কন্টেইনার */}
-                  <div className="absolute inset-0 px-5 sm:px-6 pb-6 sm:pb-7 pt-4 flex flex-col justify-end z-10 pointer-events-none overflow-hidden">
-                    <div className="w-full sm:w-77.5 sm:min-w-77.5">
-                      <div>
-                        <div className="font-bold text-lg sm:text-xl tracking-tight text-slate-900 truncate">
-                          {item.title}
-                        </div>
-                        <div className="text-xs text-slate-500 font-medium truncate mt-0.5">
-                          {item.subtitle}
-                        </div>
-                      </div>
+                  {/* বটম টেক্সট কন্টেইনার (স্থির উইডথ যাতে অ্যানিমেশনের সময় লেখা না কাঁপে) */}
+                  <div className="w-full lg:w-77.5 lg:min-w-77.5 mt-6 pointer-events-none">
+                    <h3
+                      className={`font-bold text-slate-900 tracking-tight leading-snug ${
+                        isExpanded
+                          ? "text-lg sm:text-xl"
+                          : "text-base lg:text-lg line-clamp-2"
+                      }`}
+                    >
+                      {item.title}
+                    </h3>
+                    <p className="text-xs text-slate-500 font-medium mt-1 line-clamp-1">
+                      {item.subtitle}
+                    </p>
 
-                      <div
-                        className={`overflow-hidden transition-all duration-400 ease-out ${
-                          cardsCount === 1 || isExpanded
-                            ? "max-h-32 opacity-100 mt-3 pt-3 border-t border-slate-100"
-                            : "max-h-0 opacity-0 mt-0 pt-0 border-transparent"
-                        }`}
-                      >
-                        <p className="text-xs text-slate-600 leading-relaxed line-clamp-3">
-                          {item.desc}
-                        </p>
-                      </div>
+                    <div
+                      className={`overflow-hidden transition-[max-height,opacity] duration-400 ease-out ${
+                        isExpanded
+                          ? "max-h-36 opacity-100 mt-3 pt-3 border-t border-slate-100"
+                          : "max-h-0 opacity-0 mt-0 pt-0 border-transparent"
+                      }`}
+                    >
+                      <p className="text-xs text-slate-600 leading-relaxed">
+                        {item.desc}
+                      </p>
                     </div>
                   </div>
                 </div>
               );
             })}
+          </div>
+
+          {/* মোবাইল বটম নেভিগেশন (অ্যারো + ডট ইন্ডিকেটর) */}
+          <div className="flex sm:hidden items-center justify-between mt-5 px-1">
+            <div className="flex items-center gap-1.5">
+              {trustPillars.map((pillar, i) => (
+                <button
+                  key={pillar.id}
+                  type="button"
+                  onClick={() => setStart(i)}
+                  aria-label={`Go to slide ${i + 1}`}
+                  className={`h-2 rounded-full transition-[width,background-color] duration-300 cursor-pointer ${
+                    start === i
+                      ? "w-6 bg-[#cb784a]"
+                      : "w-2 bg-slate-300 hover:bg-slate-400"
+                  }`}
+                />
+              ))}
+            </div>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => slide(-1)}
+                aria-label="Previous slide"
+                className="w-9 h-9 rounded-xl bg-white border border-slate-200 text-slate-800 flex items-center justify-center shadow-xs active:scale-90 cursor-pointer"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => slide(1)}
+                aria-label="Next slide"
+                className="w-9 h-9 rounded-xl bg-white border border-slate-200 text-slate-800 flex items-center justify-center shadow-xs active:scale-90 cursor-pointer"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
           </div>
         </div>
       </div>
