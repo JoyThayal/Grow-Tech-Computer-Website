@@ -8,6 +8,7 @@ import {
   ArrowRight,
   Loader2,
   ExternalLink,
+  LocateFixed,
 } from "lucide-react";
 
 interface BookingFormProps {
@@ -15,8 +16,13 @@ interface BookingFormProps {
   setName: (v: string) => void;
   phone: string;
   setPhone: (v: string) => void;
+  phoneError?: string | null;
   location: string;
   setLocation: (v: string) => void;
+  onDetectLocation: () => void;
+  detectingLocation: boolean;
+  locationError: string | null;
+  hasGpsCoords: boolean;
   mapsLink?: string | null;
   message: string;
   setMessage: (v: string) => void;
@@ -29,13 +35,31 @@ interface BookingFormProps {
   };
 }
 
+function WhatsAppIcon({ className = "w-4 h-4" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 32 32"
+      fill="currentColor"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="M16.004 3.2c-7.06 0-12.8 5.74-12.8 12.8 0 2.256.588 4.458 1.706 6.4L3.1 28.9l6.678-1.752a12.74 12.74 0 0 0 6.226 1.616h.006c7.058 0 12.796-5.74 12.796-12.8 0-3.42-1.332-6.636-3.75-9.054A12.716 12.716 0 0 0 16.004 3.2zm0 23.404h-.004a10.61 10.61 0 0 1-5.41-1.482l-.388-.23-3.962 1.04 1.058-3.862-.252-.402a10.594 10.594 0 0 1-1.628-5.664c0-5.864 4.772-10.636 10.64-10.636 2.842 0 5.512 1.108 7.52 3.118a10.568 10.568 0 0 1 3.114 7.522c0 5.866-4.774 10.596-10.634 10.596zm5.836-7.968c-.32-.16-1.892-.934-2.186-1.04-.292-.106-.506-.16-.72.16-.212.32-.826 1.04-1.012 1.254-.186.212-.372.24-.692.08-.32-.16-1.35-.498-2.572-1.588-.95-.848-1.592-1.894-1.778-2.214-.186-.32-.02-.494.14-.652.144-.144.32-.374.48-.56.16-.186.212-.32.32-.534.106-.212.054-.4-.026-.56-.08-.16-.72-1.734-.986-2.374-.26-.624-.524-.54-.72-.55l-.614-.01c-.212 0-.56.08-.852.4-.294.32-1.12 1.094-1.12 2.668 0 1.574 1.146 3.094 1.306 3.308.16.212 2.256 3.444 5.464 4.83.764.33 1.36.526 1.824.674.766.244 1.464.21 2.016.126.614-.092 1.892-.774 2.158-1.52.266-.748.266-1.388.186-1.52-.08-.134-.292-.214-.612-.374z" />
+    </svg>
+  );
+}
+
 export default function BookingForm({
   name,
   setName,
   phone,
   setPhone,
+  phoneError,
   location,
   setLocation,
+  onDetectLocation,
+  detectingLocation,
+  locationError,
+  hasGpsCoords,
   mapsLink,
   message,
   setMessage,
@@ -44,102 +68,160 @@ export default function BookingForm({
   theme,
 }: BookingFormProps) {
   return (
-    <form onSubmit={onSubmit} className="space-y-8">
-      <div className="space-y-4">
-        <label className="text-xs font-mono uppercase tracking-wider text-slate-600 block">
-          Contact & Location Details
-        </label>
+    <form onSubmit={onSubmit} className="space-y-6">
+      <div className="space-y-5">
+        <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+          <span className="text-xs font-mono uppercase tracking-wider text-slate-500">
+            Client Information
+          </span>
+          <span className="text-[11px] text-slate-400">* Required fields</span>
+        </div>
 
         {/* Name and Phone */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="space-y-1.5">
-            <span className="text-xs text-slate-600 font-medium flex items-center gap-1.5">
-              <User className={`w-3.5 h-3.5 ${theme.text}`} /> Your Full Name
-            </span>
+            <label className="text-xs text-slate-700 font-semibold flex items-center gap-1.5">
+              <User className={`w-3.5 h-3.5 ${theme.text}`} /> Full Name *
+            </label>
             <input
               type="text"
-              placeholder="Enter your name"
+              placeholder="Enter your full name"
               value={name}
               onChange={(e) => setName(e.target.value)}
               required
-              className="w-full bg-white/80 backdrop-blur-md border border-slate-200 rounded-2xl px-4 py-3.5 text-sm text-slate-800 placeholder:text-slate-400 outline-none transition-all shadow-inner focus:border-cyan-500"
+              className="w-full bg-slate-50/70 border border-slate-200/90 rounded-xl px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-all focus:bg-white focus:border-slate-400 focus:ring-4 focus:ring-slate-900/5"
             />
           </div>
 
           <div className="space-y-1.5">
-            <span className="text-xs text-slate-600 font-medium flex items-center gap-1.5">
+            <label className="text-xs text-slate-700 font-semibold flex items-center gap-1.5">
               <Phone className={`w-3.5 h-3.5 ${theme.text}`} /> WhatsApp / Phone
-              Number
-            </span>
+              *
+            </label>
             <input
               type="tel"
-              placeholder="Enter your phone number"
+              placeholder="Enter 10-digit mobile number"
               value={phone}
-              onChange={(e) => setPhone(e.target.value)}
+              onChange={(e) => {
+                const onlyNums = e.target.value.replace(/\D/g, "").slice(0, 10);
+                setPhone(onlyNums);
+              }}
+              maxLength={10}
               required
-              className="w-full bg-white/80 backdrop-blur-md border border-slate-200 rounded-2xl px-4 py-3.5 text-sm text-slate-800 placeholder:text-slate-400 outline-none transition-all shadow-inner focus:border-cyan-500"
+              className={`w-full bg-slate-50/70 border rounded-xl px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-all focus:bg-white focus:ring-4 ${
+                phoneError
+                  ? "border-rose-400 focus:border-rose-500 focus:ring-rose-500/10"
+                  : "border-slate-200/90 focus:border-slate-400 focus:ring-slate-900/5"
+              }`}
             />
+            {phoneError && (
+              <p className="text-[11px] text-rose-600 font-medium">
+                {phoneError}
+              </p>
+            )}
           </div>
         </div>
 
-        {/* Location Input 📍 */}
-        <div className="space-y-1.5 pt-1">
-          <div className="flex items-center justify-between">
-            <span className="text-xs text-slate-600 font-medium flex items-center gap-1.5">
+        {/* Optional Location Input + Live GPS Detect Button */}
+        <div className="space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <label className="text-xs text-slate-700 font-semibold flex items-center gap-1.5">
               <MapPin className={`w-3.5 h-3.5 ${theme.text}`} /> Area / Pickup
-              Address
-            </span>
-            {mapsLink && (
+              Address{" "}
+              <span className="text-slate-400 font-normal">(Optional)</span>
+            </label>
+
+            <button
+              type="button"
+              onClick={onDetectLocation}
+              disabled={detectingLocation}
+              className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-700 hover:text-slate-950 bg-slate-100 hover:bg-slate-200/80 border border-slate-200/90 px-2.5 py-1 rounded-lg transition-all cursor-pointer disabled:opacity-60 active:scale-[0.98]"
+            >
+              {detectingLocation ? (
+                <>
+                  <Loader2 className="w-3 h-3 animate-spin text-slate-600" />
+                  <span>Detecting...</span>
+                </>
+              ) : (
+                <>
+                  <LocateFixed className={`w-3 h-3 ${theme.text}`} />
+                  <span>Detect Current Location</span>
+                </>
+              )}
+            </button>
+          </div>
+
+          <input
+            type="text"
+            placeholder="Street, Landmark, or Locality (e.g., Barrackpore)"
+            value={location}
+            onChange={(e) => setLocation(e.target.value)}
+            className="w-full bg-slate-50/70 border border-slate-200/90 rounded-xl px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-all focus:bg-white focus:border-slate-400 focus:ring-4 focus:ring-slate-900/5"
+          />
+
+          {/* Location Status / Error / Map Link */}
+          {locationError && (
+            <p className="text-[11px] text-rose-600 font-medium">
+              {locationError}
+            </p>
+          )}
+
+          {mapsLink && (
+            <div className="flex items-center justify-between text-[11px] text-slate-500 pt-0.5">
+              <span className="font-mono text-[10px]">
+                {hasGpsCoords
+                  ? "✓ Live GPS Pin Attached"
+                  : "Address Preview Available"}
+              </span>
               <a
                 href={mapsLink}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[11px] font-mono text-cyan-600 hover:underline inline-flex items-center gap-1"
+                className="font-medium text-cyan-600 hover:underline inline-flex items-center gap-1"
               >
-                View Map Pin <ExternalLink className="w-2.5 h-2.5" />
+                Verify on Google Maps <ExternalLink className="w-2.5 h-2.5" />
               </a>
-            )}
-          </div>
-          <input
-            type="text"
-            placeholder="e.g. Anandapuri, Barrackpore"
-            value={location}
-            onChange={(e) => setLocation(e.target.value)}
-            className="w-full bg-white/80 backdrop-blur-md border border-slate-200 rounded-2xl px-4 py-3.5 text-sm text-slate-800 placeholder:text-slate-400 outline-none transition-all shadow-inner focus:border-cyan-500"
-          />
+            </div>
+          )}
         </div>
 
         {/* Additional Note */}
-        <div className="space-y-1.5 pt-1">
-          <span className="text-xs text-slate-600 font-medium flex items-center gap-1.5">
+        <div className="space-y-1.5">
+          <label className="text-xs text-slate-700 font-semibold flex items-center gap-1.5">
             <MessageSquare className={`w-3.5 h-3.5 ${theme.text}`} /> Additional
-            Note (Optional)
-          </span>
+            Note <span className="text-slate-400 font-normal">(Optional)</span>
+          </label>
           <textarea
             rows={3}
-            placeholder="Write any specific details about your device or document..."
+            placeholder="Mention device model, specific issue, or document requirements..."
             value={message}
             onChange={(e) => setMessage(e.target.value)}
-            className="w-full bg-white/80 backdrop-blur-md border border-slate-200 rounded-2xl px-4 py-3 text-sm text-slate-800 placeholder:text-slate-400 outline-none transition-all shadow-inner resize-none focus:border-cyan-500"
+            className="w-full bg-slate-50/70 border border-slate-200/90 rounded-xl px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-all resize-none focus:bg-white focus:border-slate-400 focus:ring-4 focus:ring-slate-900/5"
           />
         </div>
       </div>
 
-      <div className="pt-2">
+      {/* Real WhatsApp Brand Color Submit Button */}
+      <div className="pt-2 space-y-2.5">
         <button
           type="submit"
           disabled={submitting}
-          className={`group w-full sm:w-auto min-w-70 flex items-center justify-center gap-3 px-8 py-4 rounded-2xl ${theme.button} text-white font-bold text-sm transition-all duration-300 shadow-xl active:scale-[0.98] cursor-pointer disabled:opacity-60`}
+          className="group w-full sm:w-auto min-w-72 flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-xl bg-linear-to-r from-[#25D366] to-[#1ebe5d] hover:from-[#20bd5a] hover:to-[#18a850] text-white font-semibold text-sm transition-all duration-300 shadow-lg shadow-[#25D366]/25 active:scale-[0.99] cursor-pointer disabled:opacity-60"
         >
           {submitting ? (
             <Loader2 className="w-4 h-4 animate-spin" />
           ) : (
             <>
-              <span>Confirm Service Request</span>
+              <WhatsAppIcon className="w-4.5 h-4.5" />
+              <span>Confirm & Send on WhatsApp</span>
               <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
             </>
           )}
         </button>
+        <p className="text-[11px] text-slate-400">
+          Instant booking confirmation · Redirects directly to our official
+          WhatsApp desk.
+        </p>
       </div>
     </form>
   );

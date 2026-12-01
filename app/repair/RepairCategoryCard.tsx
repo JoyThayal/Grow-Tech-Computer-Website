@@ -68,7 +68,6 @@ export default function RepairCategoryCard({
 
         <div className="flex items-center justify-between px-2 pb-2 text-[10px] font-mono text-slate-400 uppercase tracking-wider">
           <span>Service Name</span>
-          <span>Starts At</span>
         </div>
 
         <div className="space-y-2">
@@ -86,9 +85,6 @@ export default function RepairCategoryCard({
                 </span>
 
                 <div className="flex items-center gap-1.5 shrink-0">
-                  <span className="font-mono font-bold text-[#cb784a] bg-[#cb784a]/10 px-2.5 py-1 rounded-md text-[11px] sm:text-xs">
-                    {srv.price}
-                  </span>
                   <ChevronRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#cb784a] group-hover:translate-x-0.5 transition-transform" />
                 </div>
               </a>

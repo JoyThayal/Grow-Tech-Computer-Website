@@ -16,7 +16,7 @@ export async function POST(req: Request) {
     const emailHtml = `
       <div style="font-family: Arial, sans-serif; background-color: #0b1120; color: #ffffff; padding: 24px; border-radius: 12px; max-width: 600px; margin: auto;">
         <h2 style="color: #38bdf8; margin-top: 0;">🚀 New Client Booking Alert!</h2>
-        <p style="color: #94a3b8; font-size: 14px;">Someone just submitted a project request on Grow Tech website.</p>
+        <p style="color: #94a3b8; font-size: 14px;">Someone just submitted a service request on Grow Tech website.</p>
         
         <table style="width: 100%; border-collapse: collapse; margin-top: 16px; background: #1e293b; border-radius: 8px; overflow: hidden;">
           <tr>
@@ -24,29 +24,36 @@ export async function POST(req: Request) {
             <td style="padding: 10px 14px; color: #ffffff; font-weight: bold; font-size: 13px; border-bottom: 1px solid #334155;">${data.name || "N/A"}</td>
           </tr>
           <tr>
-            <td style="padding: 10px 14px; color: #94a3b8; font-size: 13px; border-bottom: 1px solid #334155;">WhatsApp Phone</td>
+            <td style="padding: 10px 14px; color: #94a3b8; font-size: 13px; border-bottom: 1px solid #334155;">Phone / WhatsApp</td>
             <td style="padding: 10px 14px; color: #38bdf8; font-weight: bold; font-size: 13px; border-bottom: 1px solid #334155;">${data.phone || "N/A"}</td>
-          </tr>
-          <tr>
-            <td style="padding: 10px 14px; color: #94a3b8; font-size: 13px; border-bottom: 1px solid #334155;">Email</td>
-            <td style="padding: 10px 14px; color: #ffffff; font-size: 13px; border-bottom: 1px solid #334155;">${data.email || "N/A"}</td>
           </tr>
           <tr>
             <td style="padding: 10px 14px; color: #94a3b8; font-size: 13px; border-bottom: 1px solid #334155;">Requested Service</td>
             <td style="padding: 10px 14px; color: #a855f7; font-weight: bold; font-size: 13px; border-bottom: 1px solid #334155;">${data.service ? String(data.service).toUpperCase() : "GENERAL"}</td>
           </tr>
           <tr>
-            <td style="padding: 10px 14px; color: #94a3b8; font-size: 13px; border-bottom: 1px solid #334155;">Selected Package</td>
-            <td style="padding: 10px 14px; color: #ffffff; font-size: 13px; border-bottom: 1px solid #334155;">${data.packageName || "Custom"}</td>
+            <td style="padding: 10px 14px; color: #94a3b8; font-size: 13px; border-bottom: 1px solid #334155;">Issue / Task</td>
+            <td style="padding: 10px 14px; color: #ffffff; font-size: 13px; border-bottom: 1px solid #334155;">${data.packageName || "General"}</td>
           </tr>
           <tr>
-            <td style="padding: 10px 14px; color: #94a3b8; font-size: 13px;">Budget / Price</td>
-            <td style="padding: 10px 14px; color: #4ade80; font-weight: bold; font-size: 13px;">${data.price || "Discussion"}</td>
+            <td style="padding: 10px 14px; color: #94a3b8; font-size: 13px; border-bottom: 1px solid #334155;">Estimated Price</td>
+            <td style="padding: 10px 14px; color: #4ade80; font-weight: bold; font-size: 13px; border-bottom: 1px solid #334155;">${data.price || "Discussion"}</td>
+          </tr>
+          <tr>
+            <td style="padding: 10px 14px; color: #94a3b8; font-size: 13px; border-bottom: 1px solid #334155;">Location</td>
+            <td style="padding: 10px 14px; color: #ffffff; font-size: 13px; border-bottom: 1px solid #334155;">
+              ${data.location || "N/A"} 
+              ${data.mapsLink ? `(<a href="${data.mapsLink}" style="color: #38bdf8;">View Map</a>)` : ""}
+            </td>
+          </tr>
+          <tr>
+            <td style="padding: 10px 14px; color: #94a3b8; font-size: 13px;">Additional Notes</td>
+            <td style="padding: 10px 14px; color: #e2e8f0; font-size: 13px;">${data.message || "None"}</td>
           </tr>
         </table>
 
         <div style="margin-top: 20px; padding: 12px; background: rgba(56, 189, 248, 0.1); border-left: 4px solid #38bdf8; font-size: 12px; color: #cbd5e1;">
-          ⚡ <strong>Grow Tech Team:</strong> Check Supabase records and contact the client promptly.
+          ⚡ <strong>Grow Tech Team:</strong> Call or WhatsApp the client promptly to confirm the booking.
         </div>
       </div>
     `;
@@ -57,30 +64,29 @@ export async function POST(req: Request) {
 ━━━━━━━━━━━━━━━━━━━━━━
 👤 <b>Client Name:</b> ${data.name || "N/A"}
 📞 <b>Phone:</b> ${data.phone || "N/A"}
-📧 <b>Email:</b> ${data.email || "N/A"}
 🛠 <b>Service:</b> ${data.service ? String(data.service).toUpperCase() : "GENERAL"}
-📦 <b>Package:</b> ${data.packageName || "Custom"}
-💰 <b>Price/Budget:</b> ${data.price || "Discussion"}
+📦 <b>Issue/Task:</b> ${data.packageName || "General"}
+💰 <b>Est. Price:</b> ${data.price || "Discussion"}
+📍 <b>Location:</b> ${data.location || "N/A"}${data.mapsLink ? `\n🗺 <b>Map:</b> <a href="${data.mapsLink}">Open Google Maps</a>` : ""}
+📝 <b>Notes:</b> ${data.message || "None"}
 ━━━━━━━━━━━━━━━━━━━━━━
-⚡ <b>Grow Tech Team, check Supabase & contact client ASAP!</b>
+⚡ <b>Grow Tech Team, contact the client ASAP!</b>
     `;
 
     // 🚀 ৩. দুটি নোটিফিকেশন একসাথে রান করার টাস্ক
     const tasks: Promise<unknown>[] = [];
 
-    // টাস্ক ১: ইমেইল পাঠানো
     if (process.env.RESEND_API_KEY) {
       tasks.push(
         resend.emails.send({
           from: "Grow Tech <onboarding@resend.dev>",
           to: [adminEmail],
-          subject: `🚨 New Booking: ${data.name || "Client"} (${data.service || "Project"})`,
+          subject: `🚨 New Booking: ${data.name || "Client"} (${data.service || "Service"})`,
           html: emailHtml,
         }),
       );
     }
 
-    // টাস্ক ২: টেলিগ্রামে মেসেজ পাঠানো
     if (botToken && groupChatId) {
       tasks.push(
         fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
@@ -95,7 +101,6 @@ export async function POST(req: Request) {
       );
     }
 
-    // দুটি কাজই ব্যাকগ্রাউন্ডে সমান্তরালে এক্সিকিউট হবে
     const results = await Promise.allSettled(tasks);
 
     results.forEach((res, idx) => {

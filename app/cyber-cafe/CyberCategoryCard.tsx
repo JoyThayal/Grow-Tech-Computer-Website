@@ -113,7 +113,6 @@ export default function CyberCategoryCard({
           }`}
         >
           <span>Service Name</span>
-          <span>Starts At</span>
         </div>
 
         <div className="space-y-2">
@@ -142,15 +141,6 @@ export default function CyberCategoryCard({
                 </div>
 
                 <div className="flex items-center gap-1.5 shrink-0">
-                  <span
-                    className={`font-mono font-bold px-2.5 py-1 rounded-md text-[11px] sm:text-xs ${
-                      isSeasonal
-                        ? "bg-cyan-950 text-cyan-200 group-hover:bg-white group-hover:text-cyan-900"
-                        : "text-cyan-600 bg-cyan-600/10"
-                    }`}
-                  >
-                    {srv.price}
-                  </span>
                   <ChevronRight
                     className={`w-3.5 h-3.5 transition-transform ${
                       isSeasonal

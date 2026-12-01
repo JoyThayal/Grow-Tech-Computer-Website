@@ -1,72 +1,83 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import Image from "next/image";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Wallet,
+  MessageCircle,
+  MapPin,
+  Sparkles,
+  Clock,
+  ShieldCheck,
+} from "lucide-react";
 
-const testimonials = [
+const trustPillars = [
   {
     id: 1,
-    name: "Biprajit Sarkar",
-    role: "Business Owner",
-    company: "Maa Bhavani Traders",
-    quote:
-      "Urgent government portal submissions and billing tasks are handled with extreme care. Hassle-free experience every time.",
-    img: "/images/testimonial-demo.png",
+    tag: "ZERO ADVANCE",
+    title: "Pay After Work is Done",
+    subtitle: "No Upfront Payment Needed",
+    desc: "Book any repair or online service from home without paying a single rupee first. Check everything at our counter, then pay.",
+    icon: Wallet,
+    accent: "text-[#cb784a]",
+    badgeBg: "bg-[#cb784a]/10 text-[#cb784a] border-[#cb784a]/20",
+    activeBorder: "border-[#cb784a]/40 shadow-[#cb784a]/10",
   },
   {
     id: 2,
-    name: "Joy Debroy",
-    role: "High School Teacher",
-    company: "Barrackpore Academy",
-    quote:
-      "Got school project documentation and premium color prints with crisp clarity. Fast turnaround and completely dependable.",
-    img: "/images/testimonial-demo.png",
+    tag: "DIRECT CHAT",
+    title: "Instant WhatsApp Desk",
+    subtitle: "No Bots, Real Human Help",
+    desc: "Skip long forms or account signups. Send your booking in one click and chat directly with our team on WhatsApp.",
+    icon: MessageCircle,
+    accent: "text-[#25D366]",
+    badgeBg: "bg-[#25D366]/10 text-[#1ea851] border-[#25D366]/20",
+    activeBorder: "border-[#25D366]/40 shadow-[#25D366]/10",
   },
   {
     id: 3,
-    name: "Pushkar Ghosh",
-    role: "Freelance Video Editor",
-    company: "Creative Frame Studio",
-    quote:
-      "My editing rig was sluggish; they upgraded it with a genuine NVMe SSD and thermal cleanup. Running silky smooth now!",
-    img: "/images/testimonial-demo.png",
+    tag: "LOCAL STORE",
+    title: "Physical Shop Assurance",
+    subtitle: "Netaji Nagar, Katakhal, Madhyamgram",
+    desc: "Simple booking, zero advance payment, and direct local support from our Katakhal, Madhyamgram desk.",
+    icon: MapPin,
+    accent: "text-cyan-600",
+    badgeBg: "bg-cyan-500/10 text-cyan-700 border-cyan-500/20",
+    activeBorder: "border-cyan-500/40 shadow-cyan-500/10",
   },
   {
     id: 4,
-    name: "Rahul Ghosh",
-    role: "College Student",
-    company: "B.R.S.N. College",
-    quote:
-      "Quick assistance with exam form fill-ups, admit printouts, and digital portal aid. Very supportive and polite behavior.",
-    img: "/images/testimonial-demo.png",
+    tag: "ZERO WAITING",
+    title: "Priority Counter Slot",
+    subtitle: "Save Your Valuable Time",
+    desc: "Online booking reserves your slot in advance so your urgent forms, printouts, and PC checkups start right away.",
+    icon: Clock,
+    accent: "text-[#cb784a]",
+    badgeBg: "bg-[#cb784a]/10 text-[#cb784a] border-[#cb784a]/20",
+    activeBorder: "border-[#cb784a]/40 shadow-[#cb784a]/10",
   },
   {
     id: 5,
-    name: "Suman Halder",
-    role: "Pharmacy Owner",
-    company: "Arogya Medicine Corner",
-    quote:
-      "Fixed our counter billing PC and reinstalled the software without any data loss. Top-notch diagnostic work.",
-    img: "/images/testimonial-demo.png",
+    tag: "NO LOGIN NEEDED",
+    title: "1-Click Hassle-Free Booking",
+    subtitle: "No Password or App Required",
+    desc: "We respect your time and privacy. No need to create an account or remember passwords—just pick your service and go.",
+    icon: Sparkles,
+    accent: "text-cyan-600",
+    badgeBg: "bg-cyan-500/10 text-cyan-700 border-cyan-500/20",
+    activeBorder: "border-cyan-500/40 shadow-cyan-500/10",
   },
   {
     id: 6,
-    name: "Debasish Mukherjee",
-    role: "Aspirant",
-    company: "Govt Exam Prep Desk",
-    quote:
-      "PAN card correction and document scans were handled on an urgent basis. You can rely on them with eyes closed.",
-    img: "/images/testimonial-demo.png",
-  },
-  {
-    id: 7,
-    name: "Anik Dey",
-    role: "Photographer",
-    company: "Motion Drops Media",
-    quote:
-      "Photo laminations, high-res prints, and quick PC optimization—all done at fair, transparent pricing. Pure dedication!",
-    img: "/images/testimonial-demo.png",
+    tag: "PEACE OF MIND",
+    title: "Post-Service Support",
+    subtitle: "Always Here When You Need Us",
+    desc: "Need a quick follow-up or minor tweak after your visit? Walk back in or message us on WhatsApp anytime.",
+    icon: ShieldCheck,
+    accent: "text-[#cb784a]",
+    badgeBg: "bg-[#cb784a]/10 text-[#cb784a] border-[#cb784a]/20",
+    activeBorder: "border-[#cb784a]/40 shadow-[#cb784a]/10",
   },
 ];
 
@@ -74,7 +85,7 @@ export default function TestimonialSection() {
   const [start, setStart] = useState(0);
   const [active, setActive] = useState(0);
   const [cardsCount, setCardsCount] = useState(4);
-  const total = testimonials.length;
+  const total = trustPillars.length;
 
   useEffect(() => {
     const updateCardsCount = () => {
@@ -99,30 +110,36 @@ export default function TestimonialSection() {
 
   const visibleCards = Array.from(
     { length: cardsCount },
-    (_, i) => testimonials[(start + i) % total],
+    (_, i) => trustPillars[(start + i) % total],
   );
 
   return (
-    <section id="testimonials" className="w-full bg-white py-16 md:py-20 px-5 sm:px-8 md:px-14 select-none transform-[translateZ(0)]">
+    <section
+      id="why-trust-us"
+      className="w-full bg-[#f8fafc] border-t border-slate-200/70 py-16 md:py-20 px-5 sm:px-8 md:px-14 select-none transform-[translateZ(0)]"
+    >
       <div className="max-w-7xl mx-auto">
-        {/* হেডার */}
-        <div className="max-w-xl mb-8 md:mb-10 text-center sm:text-left">
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-serif text-slate-900 mb-2 md:mb-3">
-            Why Clients Rely on Us
+        {/* হেডার (উপরের সেকশনগুলোর সাথে একদম ম্যাচিং) */}
+        <div className="max-w-2xl mb-8 md:mb-10 text-center sm:text-left">
+          <span className="inline-block text-[11px] font-mono uppercase tracking-widest text-slate-600 bg-white border border-slate-200/80 px-3 py-1 rounded-full shadow-2xs mb-3">
+            OUR PROMISE TO YOU
+          </span>
+          <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-slate-900 mb-2 md:mb-3">
+            Why Customers Trust Us
           </h2>
-          <p className="text-slate-500 text-xs sm:text-sm">
-            Specializing in diagnostics, workstation reliability, and
-            high-precision care.
+          <p className="text-slate-500 text-xs sm:text-sm leading-relaxed">
+            Simple booking, zero advance payment, and direct local support from
+            our Kasemi, Madhyamgram desk.
           </p>
         </div>
 
         <div className="relative">
-          {/* স্ক্রল বাটন (মোবাইলে কিছুটা ভেতরের দিকে অফসেট যাতে স্ক্রিন থেকে ছিটকে না যায়) */}
+          {/* স্ক্রল বাটন */}
           <button
             type="button"
             onClick={() => slide(-1)}
             aria-label="Previous slide"
-            className="absolute -left-2 sm:-left-4 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-10 sm:h-10 rounded-lg bg-[#cb784a] text-white flex items-center justify-center shadow-lg hover:bg-[#b5673d] transition-transform active:scale-90 cursor-pointer"
+            className="absolute -left-2 sm:-left-4 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white border border-slate-200 text-slate-800 flex items-center justify-center shadow-md hover:bg-slate-900 hover:text-white transition-all active:scale-90 cursor-pointer"
           >
             <ChevronLeft className="w-5 h-5" />
           </button>
@@ -130,64 +147,64 @@ export default function TestimonialSection() {
             type="button"
             onClick={() => slide(1)}
             aria-label="Next slide"
-            className="absolute -right-2 sm:-right-4 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-10 sm:h-10 rounded-lg bg-[#cb784a] text-white flex items-center justify-center shadow-lg hover:bg-[#b5673d] transition-transform active:scale-90 cursor-pointer"
+            className="absolute -right-2 sm:-right-4 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white border border-slate-200 text-slate-800 flex items-center justify-center shadow-md hover:bg-slate-900 hover:text-white transition-all active:scale-90 cursor-pointer"
           >
             <ChevronRight className="w-5 h-5" />
           </button>
 
-          {/* কার্ডের ফ্রেম: ডেস্কটপে অপরিবর্তিত h-107.5 ও flex gap-4 */}
-          <div className="h-100 sm:h-105 md:h-107.5 flex gap-3 sm:gap-4 overflow-hidden py-2 contain-paint">
+          {/* কার্ডের ফ্রেম (ক্লিন হোয়াইট-গ্লাস প্রিমিয়াম থিম) */}
+          <div className="h-80 sm:h-84 md:h-88 flex gap-3 sm:gap-4 overflow-hidden py-2 contain-paint">
             {visibleCards.map((item, idx) => {
               const isExpanded = active === idx;
+              const Icon = item.icon;
               return (
                 <div
                   key={`${item.id}-${start}-${idx}`}
                   onMouseEnter={() => setActive(idx)}
                   onClick={() => setActive(idx)}
-                  className={`relative h-full rounded-2xl sm:rounded-3xl overflow-hidden cursor-pointer shadow-md will-change-[flex-grow] transition-[flex-grow] duration-500 ease-[cubic-bezier(0.25,1,0.5,1)] ${
+                  className={`relative h-full rounded-2xl sm:rounded-3xl overflow-hidden cursor-pointer bg-white border transition-all duration-500 ease-[cubic-bezier(0.25,1,0.5,1)] will-change-[flex-grow] ${
                     cardsCount === 1
-                      ? "flex-1 w-full"
+                      ? "flex-1 w-full border-slate-200 shadow-md"
                       : isExpanded
-                        ? "flex-2"
-                        : "flex-[1.4] min-w-35 sm:min-w-45"
+                        ? `flex-2 ${item.activeBorder} shadow-xl`
+                        : "flex-[1.4] min-w-35 sm:min-w-45 border-slate-200/80 shadow-xs"
                   }`}
                 >
-                  {/* ব্যাকগ্রাউন্ড ছবি */}
-                  <Image
-                    src={item.img}
-                    alt={item.name}
-                    fill
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 380px"
-                    className="object-cover pointer-events-none transform-gpu"
-                    priority={idx === 0}
-                  />
+                  {/* টপ আইকন ও ট্যাগ */}
+                  <div className="absolute top-5 left-5 right-5 flex items-center justify-between z-10 pointer-events-none">
+                    <div
+                      className={`w-11 h-11 rounded-2xl bg-slate-50 border border-slate-200/70 flex items-center justify-center ${item.accent}`}
+                    >
+                      <Icon className="w-5 h-5" />
+                    </div>
+                    <span
+                      className={`text-[10px] font-mono font-semibold tracking-wider uppercase px-2.5 py-1 rounded-full border ${item.badgeBg}`}
+                    >
+                      {item.tag}
+                    </span>
+                  </div>
 
-                  {/* ডার্ক গ্রেডিয়েন্ট */}
-                  <div className="absolute inset-0 bg-linear-to-t from-black/95 via-black/40 to-transparent pointer-events-none" />
-
-                  {/* টেক্সট কন্টেইনার: মোবাইলে w-full যাতে ফ্লেক্সিবল থাকে, ডেস্কটপে min-w-[320px] সুরক্ষিত */}
-                  <div className="absolute inset-0 px-4 sm:px-6 pb-6 sm:pb-8 pt-4 flex flex-col justify-end text-white z-10 pointer-events-none overflow-hidden">
-                    <div className="w-full sm:w-[320px] sm:min-w-[320px]">
-                      {/* হেডার ব্লক */}
+                  {/* টেক্সট কন্টেইনার */}
+                  <div className="absolute inset-0 px-5 sm:px-6 pb-6 sm:pb-7 pt-4 flex flex-col justify-end z-10 pointer-events-none overflow-hidden">
+                    <div className="w-full sm:w-77.5 sm:min-w-77.5">
                       <div>
-                        <div className="font-bold text-base sm:text-lg md:text-xl tracking-tight truncate">
-                          {item.company}
+                        <div className="font-bold text-lg sm:text-xl tracking-tight text-slate-900 truncate">
+                          {item.title}
                         </div>
-                        <div className="text-[11px] sm:text-xs text-slate-300 truncate">
-                          {item.name} · {item.role}
+                        <div className="text-xs text-slate-500 font-medium truncate mt-0.5">
+                          {item.subtitle}
                         </div>
                       </div>
 
-                      {/* কোট ব্লক: মোবাইলে সবসময় উন্মুক্ত (কারণ ১টি কার্ড), ডেস্কটপে হোভার এক্সপ্যান্ড */}
                       <div
                         className={`overflow-hidden transition-all duration-400 ease-out ${
                           cardsCount === 1 || isExpanded
-                            ? "max-h-32 opacity-100 mt-2.5 sm:mt-3 pt-2.5 sm:pt-3 border-t border-white/20"
+                            ? "max-h-32 opacity-100 mt-3 pt-3 border-t border-slate-100"
                             : "max-h-0 opacity-0 mt-0 pt-0 border-transparent"
                         }`}
                       >
-                        <p className="text-xs text-slate-200 leading-relaxed line-clamp-3">
-                          “{item.quote}”
+                        <p className="text-xs text-slate-600 leading-relaxed line-clamp-3">
+                          {item.desc}
                         </p>
                       </div>
                     </div>

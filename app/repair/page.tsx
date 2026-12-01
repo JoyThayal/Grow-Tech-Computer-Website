@@ -3,40 +3,25 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { repairCategories } from "@/app/data/repairServicesData";
-import { createClient } from "@/lib/supabase/client";
-import AuthModal from "@/components/ui/AuthModal";
 import RepairCategoryCard from "@/app/repair/RepairCategoryCard";
 import RepairPolicySection from "@/app/repair/RepairPolicySection";
 import RepairTrustBar from "@/app/repair/RepairTrustBar";
 
 export default function RepairPage() {
   const router = useRouter();
-  const supabase = createClient();
-
-  const [showLoginModal, setShowLoginModal] = useState(false);
-  const [pendingUrl, setPendingUrl] = useState("");
   const [openAccordion, setOpenAccordion] = useState<string | null>("desktop");
 
   const toggleAccordion = (id: string) => {
     setOpenAccordion((prev) => (prev === id ? null : id));
   };
 
-  const handleProtectedAction = async (
+  const handleSelectService = (
     e: React.MouseEvent<HTMLAnchorElement>,
     targetUrl: string,
   ) => {
     e.preventDefault();
     e.stopPropagation();
-    const {
-      data: { session },
-    } = await supabase.auth.getSession();
-
-    if (!session) {
-      setPendingUrl(targetUrl);
-      setShowLoginModal(true);
-    } else {
-      router.push(targetUrl);
-    }
+    router.push(targetUrl);
   };
 
   return (
@@ -79,7 +64,7 @@ export default function RepairPage() {
               cat={cat}
               isOpen={openAccordion === cat.id}
               onToggle={() => toggleAccordion(cat.id)}
-              onSelectService={handleProtectedAction}
+              onSelectService={handleSelectService}
             />
           ))}
         </div>
@@ -90,14 +75,6 @@ export default function RepairPage() {
         {/* Bottom Trust Bar */}
         <RepairTrustBar />
       </div>
-
-      {/* Auth Modal Component */}
-      <AuthModal
-        isOpen={showLoginModal}
-        onClose={() => setShowLoginModal(false)}
-        pendingUrl={pendingUrl}
-        brandName="GROW TECH REPAIR"
-      />
     </main>
   );
 }

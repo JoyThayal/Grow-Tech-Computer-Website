@@ -1,12 +1,10 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-import { ChevronDown, Wrench, Printer, User as UserIcon } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
-import type { User } from "@supabase/supabase-js";
+import { ChevronDown, Wrench, Printer } from "lucide-react";
 
 const servicePages = [
   {
@@ -35,20 +33,6 @@ const homeSections = [
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const [dropdown, setDropdown] = useState<string | null>(null);
-  const [user, setUser] = useState<User | null>(null);
-  const supabase = createClient();
-
-  useEffect(() => {
-    supabase.auth.getUser().then(({ data }) => setUser(data.user));
-
-    const { data: listener } = supabase.auth.onAuthStateChange(
-      (_event, session) => {
-        setUser(session?.user ?? null);
-      },
-    );
-
-    return () => listener.subscription.unsubscribe();
-  }, [supabase.auth]);
 
   return (
     <header className="w-full fixed top-0 left-0 z-50 p-3 sm:p-5">
@@ -161,7 +145,7 @@ export default function Navbar() {
           </Link>
         </div>
 
-        {/* Action Buttons: Contact Us + Circular Profile Icon */}
+        {/* Action Buttons */}
         <div className="flex items-center gap-2 sm:gap-3">
           <Link
             href="/contact"
@@ -169,16 +153,6 @@ export default function Navbar() {
           >
             Contact Us
           </Link>
-
-          {user && (
-            <Link
-              href="/profile"
-              title="My Profile"
-              className="w-9 h-9 sm:w-9.5 sm:h-9.5 rounded-full bg-cyan-400 hover:bg-cyan-300 text-slate-950 flex items-center justify-center transition-all duration-300 shadow-md shadow-cyan-500/20 active:scale-95 border border-cyan-200"
-            >
-              <UserIcon className="w-4.5 h-4.5 stroke-[2.5]" />
-            </Link>
-          )}
 
           <button
             onClick={() => setIsOpen(!isOpen)}
@@ -222,16 +196,6 @@ export default function Navbar() {
             exit={{ opacity: 0, y: -10 }}
             className="md:hidden mt-2 bg-black/85 backdrop-blur-2xl border border-white/10 rounded-2xl p-4 flex flex-col gap-2 max-h-[80vh] overflow-y-auto"
           >
-            {user && (
-              <Link
-                href="/profile"
-                onClick={() => setIsOpen(false)}
-                className="py-2 px-3 text-sm font-semibold text-cyan-300 bg-white/5 rounded-xl flex items-center gap-2"
-              >
-                <UserIcon className="w-4 h-4" /> My Profile
-              </Link>
-            )}
-
             <Link
               href="/"
               onClick={() => setIsOpen(false)}

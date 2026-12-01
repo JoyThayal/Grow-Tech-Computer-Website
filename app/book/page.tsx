@@ -1,11 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useSearchParams, useRouter } from "next/navigation";
-import { useState, Suspense, useEffect } from "react";
-import { ArrowLeft, CheckCircle2 } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
-import AuthModal from "@/components/ui/AuthModal";
+import { useSearchParams } from "next/navigation";
+import { useState, Suspense } from "react";
+import { ArrowLeft, ShieldCheck } from "lucide-react";
+import { useGeolocation } from "@/components/hooks/useGeolocation";
 import ServiceCategoryModal from "@/components/ui/ServiceCategoryModal";
 import BookingSummary from "@/app/book/BookingSummary";
 import BookingForm from "@/app/book/BookingForm";
@@ -13,24 +12,21 @@ import BookingSuccessModal from "@/app/book/BookingSuccessModal";
 
 function BookingCanvas() {
   const params = useSearchParams();
-  const router = useRouter();
-  const supabase = createClient();
-  const { auth } = supabase;
+  const { getCoordinates, detecting } = useGeolocation();
 
-  const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
-  const [showLoginModal, setShowLoginModal] = useState(false);
-  const [showCategoryModal, setShowCategoryModal] = useState(false);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
+  const [waLink, setWaLink] = useState("");
+  const [waBlocked, setWaBlocked] = useState(false);
 
   const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [location, setLocation] = useState("");
   const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(
     null,
   );
-  const [mapsLink, setMapsLink] = useState<string | null>(null);
+  const [locationError, setLocationError] = useState<string | null>(null);
+  const [phoneError, setPhoneError] = useState<string | null>(null);
   const [message, setMessage] = useState("");
 
   const service = params.get("service");
@@ -38,125 +34,99 @@ function BookingCanvas() {
   const category = params.get("category");
   const exactPrice = params.get("price");
 
+  const showCategoryModal = !service || !category;
+
   const isCyberCafe =
     category?.toLowerCase().includes("cyber") ||
     category?.toLowerCase().includes("cafe");
 
   const theme = {
     focusColor: isCyberCafe ? "#06b6d4" : "#cb784a",
-    bgGlow: isCyberCafe ? "bg-cyan-500/10" : "bg-[#cb784a]/10",
-    border: isCyberCafe ? "border-cyan-500/30" : "border-[#cb784a]/30",
+    bgGlow: isCyberCafe ? "bg-cyan-500/8" : "bg-[#cb784a]/8",
+    border: isCyberCafe ? "border-cyan-500/25" : "border-[#cb784a]/25",
     text: isCyberCafe ? "text-cyan-600" : "text-[#cb784a]",
+    dot: isCyberCafe ? "bg-cyan-500" : "bg-[#cb784a]",
     selection: isCyberCafe ? "selection:bg-cyan-600" : "selection:bg-[#cb784a]",
     button: isCyberCafe
-      ? "bg-cyan-600 hover:bg-cyan-700 shadow-cyan-600/25"
-      : "bg-[#cb784a] hover:bg-[#b5673d] shadow-[#cb784a]/25",
+      ? "bg-gradient-to-r from-cyan-600 to-cyan-500 hover:from-cyan-700 hover:to-cyan-600 shadow-cyan-600/20"
+      : "bg-gradient-to-r from-[#cb784a] to-[#d9885b] hover:from-[#b5673d] hover:to-[#cb784a] shadow-[#cb784a]/20",
   };
 
   const assignedDay = "Monday, 14 Sept 2026";
   const assignedSlot = "04:00 PM - 05:00 PM";
 
-  useEffect(() => {
-    let isMounted = true;
+  // ডাইনামিক Google Maps লিংক জেনারেট করা
+  const liveMapsLink = coords
+    ? `https://www.google.com/maps?q=${coords.lat},${coords.lng}`
+    : location.trim()
+      ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(location.trim())}`
+      : null;
 
-    const verifyUserAndParams = async () => {
-      const {
-        data: { session },
-      } = await auth.getSession();
-
-      if (!isMounted) return;
-
-      if (!session) {
-        setShowLoginModal(true);
-        setLoading(false);
-        return;
-      }
-
-      const user = session.user;
-      setName(user.user_metadata?.full_name || user.user_metadata?.name || "");
-      setEmail(user.email || "");
-      setPhone(user.user_metadata?.phone || "");
-      setLocation(user.user_metadata?.location || "");
-
-      if (user.user_metadata?.latitude && user.user_metadata?.longitude) {
-        setCoords({
-          lat: user.user_metadata.latitude,
-          lng: user.user_metadata.longitude,
-        });
-      }
-      setMapsLink(user.user_metadata?.maps_link || null);
-
-      if (!service || !category) {
-        setShowCategoryModal(true);
-      }
-
-      setLoading(false);
-    };
-
-    verifyUserAndParams();
-
-    return () => {
-      isMounted = false;
-    };
-  }, [auth, service, category]);
+  // Live GPS দিয়ে লোকেশন ফেচ করার ফাংশন
+  const handleDetectLocation = () => {
+    setLocationError(null);
+    getCoordinates(
+      ({ locationName, lat, lng }) => {
+        setLocation(locationName);
+        setCoords({ lat, lng });
+      },
+      (errMsg) => {
+        setLocationError(errMsg);
+      },
+    );
+  };
 
   const handleBookingSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setPhoneError(null);
+
+    const indianPhoneRegex = /^[6-9]\d{9}$/;
+    if (!indianPhoneRegex.test(phone.trim())) {
+      setPhoneError(
+        "Please enter a valid 10-digit Indian mobile number (starting with 6-9).",
+      );
+      return;
+    }
     setSubmitting(true);
 
     try {
-      const {
-        data: { session },
-      } = await supabase.auth.getSession();
+      const serviceTitle = `${isCyberCafe ? "Cyber Cafe" : "Hardware Repair"} - ${service || "Direct Counter"}`;
+      const taskTitle = issue || "General Service";
+      const finalPrice = exactPrice
+        ? decodeURIComponent(exactPrice)
+        : "₹100 (Counter Pay)";
 
-      const finalMapsLink = coords
-        ? `https://www.google.com/maps?q=${coords.lat},${coords.lng}`
-        : location.trim()
-          ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(location.trim())}`
-          : null;
+      fetch("/api/notify-booking", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: name.trim(),
+          phone: phone.trim(),
+          location: location.trim(),
+          mapsLink: liveMapsLink,
+          message: message.trim(),
+          service: serviceTitle,
+          packageName: taskTitle,
+          price: finalPrice,
+          assignedDay,
+          assignedSlot,
+        }),
+      }).catch((err) => console.error("Notification error:", err));
 
-      const { error } = await supabase.from("bookings").insert([
-        {
-          user_id: session?.user?.id || null,
-          customer_name: name,
-          email: email,
-          phone: phone,
-          customer_location: location,
-          latitude: coords?.lat || null,
-          longitude: coords?.lng || null,
-          maps_link: finalMapsLink,
-          service_category: category || (isCyberCafe ? "CyberCafe" : "Repair"),
-          service_name: service,
-          issue_task: issue,
-          estimated_price: exactPrice ? decodeURIComponent(exactPrice) : "₹100",
-          assigned_date: assignedDay,
-          assigned_slot: assignedSlot,
-          additional_notes: message,
-          status: "pending",
-        },
-      ]);
+      const whatsappNumber = "918902709631";
+      const waText = `Hello *Grow Tech*! I want to book a service:\n\n• *Name:* ${name.trim()}\n• *Phone:* ${phone.trim()}\n• *Service:* ${serviceTitle}\n• *Issue/Task:* ${taskTitle}\n• *Est. Price:* ${finalPrice}${location.trim() ? `\n• *Location:* ${location.trim()}` : ""}${liveMapsLink && coords ? `\n• *GPS Pin:* ${liveMapsLink}` : ""}${message.trim() ? `\n• *Note:* ${message.trim()}` : ""}`;
 
-      // ✅ নোটিফিকেশন যুক্ত কোড:
-      if (error) {
-        alert("Booking failed: " + error.message);
+      const generatedUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(waText)}`;
+      setWaLink(generatedUrl);
+
+      const popup = window.open(generatedUrl, "_blank");
+      if (!popup || popup.closed || typeof popup.closed === "undefined") {
+        setWaBlocked(true);
       } else {
-        fetch("/api/notify-booking", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            name: name.trim(),
-            phone: phone.trim(),
-            email: email.trim(),
-            service: `${isCyberCafe ? "Cyber Cafe" : "Hardware Repair"} - ${service || "Direct Counter"}`,
-            packageName: issue || "General Service",
-            price: exactPrice
-              ? decodeURIComponent(exactPrice)
-              : "₹100 (Counter Pay)",
-          }),
-        }).catch((err) => console.error("Notification failed:", err));
-
-        setShowSuccessModal(true);
+        setWaBlocked(false);
       }
+
+      setShowSuccessModal(true);
     } catch (err: unknown) {
       const errorMessage = err instanceof Error ? err.message : String(err);
       alert("Error: " + errorMessage);
@@ -165,73 +135,93 @@ function BookingCanvas() {
     }
   };
 
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-slate-100 flex items-center justify-center text-slate-500 font-mono text-xs p-4">
-        Verifying secure session... 🔒
-      </div>
-    );
-  }
-
   return (
     <div
-      className={`min-h-screen bg-linear-to-br from-slate-100 via-[#e6ecf2] to-slate-200 text-slate-700 flex flex-col justify-between font-sans px-4 sm:px-8 md:px-12 lg:px-20 pb-10 sm:py-20 md:py-25 ${theme.selection} selection:text-white relative overflow-hidden`}
+      className={`min-h-screen bg-[#f4f7fa] text-slate-800 flex flex-col justify-between font-sans px-4 sm:px-8 md:px-12 lg:px-20 py-8 sm:py-14 ${theme.selection} selection:text-white relative overflow-hidden`}
     >
-      {/* Decorative Glows */}
+      {/* Subtle Ambient Glows */}
       <div
-        className={`absolute top-10 left-10 w-72 sm:w-96 h-72 sm:h-96 ${theme.bgGlow} rounded-full blur-3xl pointer-events-none`}
+        className={`absolute -top-24 -left-24 w-96 h-96 ${theme.bgGlow} rounded-full blur-3xl pointer-events-none`}
       />
-      <div className="absolute bottom-10 right-10 w-72 sm:w-96 h-72 sm:h-96 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute -bottom-24 -right-24 w-96 h-96 bg-slate-300/30 rounded-full blur-3xl pointer-events-none" />
 
-      {/* Header */}
-      <header className="relative z-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-slate-300/80 pb-5 max-w-5xl mx-auto w-full">
+      {/* Minimal Header */}
+      <header className="relative z-10 flex items-center justify-between gap-4 border-b border-slate-200/80 pb-5 max-w-4xl mx-auto w-full">
         <Link
           href="/"
-          className="group inline-flex items-center gap-2 text-xs font-mono text-slate-500 hover:text-slate-800 transition-colors"
+          className="group inline-flex items-center gap-2 text-xs font-medium text-slate-500 hover:text-slate-900 transition-colors"
         >
-          <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-1 transition-transform" />
-          <span>BACK TO HOME</span>
+          <span className="w-7 h-7 rounded-full bg-white border border-slate-200/80 flex items-center justify-center shadow-2xs group-hover:-translate-x-0.5 transition-transform">
+            <ArrowLeft className="w-3.5 h-3.5" />
+          </span>
+          <span>Back to Home</span>
         </Link>
-        <span className="text-[11px] sm:text-xs font-mono tracking-wider text-slate-600 uppercase bg-white/70 backdrop-blur-md border border-white/50 shadow-xs px-3.5 py-1.5 rounded-full self-start sm:self-auto">
-          Grow Tech · {isCyberCafe ? "Cyber Desk" : "Repair Desk"}
-        </span>
+
+        <div className="inline-flex items-center gap-2 text-[11px] font-mono tracking-wider text-slate-600 uppercase bg-white/90 backdrop-blur-md border border-slate-200/80 shadow-2xs px-3.5 py-1.5 rounded-full">
+          <span className={`w-1.5 h-1.5 rounded-full ${theme.dot}`} />
+          <span>Grow Tech · {isCyberCafe ? "Cyber Desk" : "Repair Desk"}</span>
+        </div>
       </header>
 
       {/* Main Content */}
       <main className="relative z-10 max-w-3xl mx-auto w-full py-8 sm:py-12 space-y-8 sm:space-y-10">
-        <div className="space-y-3 sm:space-y-4">
+        <div className="space-y-3">
           <div
-            className={`inline-flex items-center gap-2 px-3 py-1 rounded-full ${theme.bgGlow} border ${theme.border} ${theme.text} text-[11px] sm:text-xs font-mono`}
+            className={`inline-flex items-center gap-2 px-3 py-1 rounded-full ${theme.bgGlow} border ${theme.border} ${theme.text} text-[11px] font-mono font-medium tracking-wide`}
           >
-            DIRECT COUNTER INTAKE (
-            {isCyberCafe ? "CYBER CAFE" : "HARDWARE REPAIR"})
+            {isCyberCafe
+              ? "DIGITAL & CYBER SERVICES"
+              : "PRECISION HARDWARE CARE"}
           </div>
-          <h1 className="text-2xl sm:text-3xl md:text-4xl font-black tracking-tight text-slate-800 uppercase leading-tight">
+          <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight text-slate-900 leading-tight">
             Confirm Your <span className={theme.text}>Service Request</span>
           </h1>
+          <p className="text-xs sm:text-sm text-slate-500 max-w-xl">
+            Complete your details below to reserve your priority slot and
+            connect directly with our desk on WhatsApp.
+          </p>
 
-          <BookingSummary
-            service={service}
-            issue={issue}
-            exactPrice={exactPrice}
-            assignedDay={assignedDay}
-            assignedSlot={assignedSlot}
-            theme={theme}
-          />
+          <div className="pt-2">
+            <BookingSummary
+              service={service}
+              issue={issue}
+              exactPrice={exactPrice}
+              assignedDay={assignedDay}
+              assignedSlot={assignedSlot}
+              theme={theme}
+            />
+          </div>
         </div>
 
-        <div className="w-full min-w-0">
+        <div className="w-full min-w-0 bg-white/80 backdrop-blur-xl border border-white rounded-3xl p-5 sm:p-8 shadow-[0_8px_30px_rgb(0,0,0,0.04)]">
           <BookingForm
             name={name}
             setName={setName}
             phone={phone}
-            setPhone={setPhone}
+            setPhone={(val) => {
+              setPhone(val);
+              if (val.length === 0) {
+                setPhoneError(null);
+              } else if (!/^[6-9]/.test(val)) {
+                setPhoneError("Mobile number must start with 6, 7, 8, or 9.");
+              } else if (val.length < 10) {
+                setPhoneError(`Enter 10 digits (${val.length}/10)`);
+              } else {
+                setPhoneError(null);
+              }
+            }}
             location={location}
             setLocation={(val) => {
               setLocation(val);
               setCoords(null);
+              setLocationError(null);
             }}
-            mapsLink={mapsLink}
+            onDetectLocation={handleDetectLocation}
+            detectingLocation={detecting}
+            phoneError={phoneError}
+            locationError={locationError}
+            hasGpsCoords={Boolean(coords)}
+            mapsLink={liveMapsLink}
             message={message}
             setMessage={setMessage}
             onSubmit={handleBookingSubmit}
@@ -241,27 +231,18 @@ function BookingCanvas() {
         </div>
       </main>
 
-      {/* Footer */}
-      <footer className="relative z-10 border-t border-slate-300/80 pt-5 max-w-5xl mx-auto w-full flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left text-xs font-mono text-slate-500">
-        <span className="text-[11px] sm:text-xs tracking-wider">
-          NORTH 24 PARGANAS · NO ADVANCE FEES
+      {/* Minimal Footer */}
+      <footer className="relative z-10 border-t border-slate-200/80 pt-5 max-w-4xl mx-auto w-full flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+        <span className="font-mono text-[11px] tracking-wider uppercase text-slate-400">
+          Grow Tech Ganganagar · Madhyamgram · Zero Advance Required
         </span>
-        <div className="flex items-center gap-2 text-slate-700 justify-center">
-          <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-          <span className="text-[11px] sm:text-xs">
-            Pay at shop counter upon completion
-          </span>
+        <div className="flex items-center gap-2 text-slate-600 font-medium">
+          <ShieldCheck className="w-4 h-4 text-[#25D366] shrink-0" />
+          <span className="text-xs">Pay securely at counter after service</span>
         </div>
       </footer>
 
       {/* Modals */}
-      <AuthModal
-        isOpen={showLoginModal}
-        onClose={() => router.push("/")}
-        pendingUrl={typeof window !== "undefined" ? window.location.href : ""}
-        brandName="GROW TECH SECURE"
-      />
-
       <ServiceCategoryModal isOpen={showCategoryModal} />
 
       <BookingSuccessModal
@@ -269,6 +250,9 @@ function BookingCanvas() {
         serviceName={service || "Hardware & Cyber Service"}
         assignedDay={assignedDay}
         assignedSlot={assignedSlot}
+        whatsappUrl={waLink}
+        isWaBlocked={waBlocked}
+        theme={theme}
       />
     </div>
   );
@@ -278,8 +262,8 @@ export default function BookingPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-slate-100 flex items-center justify-center font-mono text-xs text-slate-500">
-          Loading booking workspace...
+        <div className="min-h-screen bg-[#f4f7fa] flex items-center justify-center font-mono text-xs text-slate-400">
+          Preparing booking desk...
         </div>
       }
     >

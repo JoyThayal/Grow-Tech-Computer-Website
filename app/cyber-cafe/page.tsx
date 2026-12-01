@@ -3,17 +3,11 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { cyberCategories } from "@/app/data/cyberCafeServicesData";
-import { createClient } from "@/lib/supabase/client";
-import AuthModal from "@/components/ui/AuthModal";
 import CyberCategoryCard from "@/app/cyber-cafe/CyberCategoryCard";
 import CyberTrustBar from "@/app/cyber-cafe/CyberTrustBar";
 
 export default function CyberCafePage() {
   const router = useRouter();
-  const supabase = createClient();
-
-  const [showLoginModal, setShowLoginModal] = useState(false);
-  const [pendingUrl, setPendingUrl] = useState("");
   const [openAccordion, setOpenAccordion] = useState<string | null>(
     "seasonal_services",
   );
@@ -22,22 +16,13 @@ export default function CyberCafePage() {
     setOpenAccordion((prev) => (prev === id ? null : id));
   };
 
-  const handleProtectedAction = async (
+  const handleSelectService = (
     e: React.MouseEvent<HTMLAnchorElement>,
     targetUrl: string,
   ) => {
     e.preventDefault();
     e.stopPropagation();
-    const {
-      data: { session },
-    } = await supabase.auth.getSession();
-
-    if (!session) {
-      setPendingUrl(targetUrl);
-      setShowLoginModal(true);
-    } else {
-      router.push(targetUrl);
-    }
+    router.push(targetUrl);
   };
 
   return (
@@ -81,7 +66,7 @@ export default function CyberCafePage() {
               cat={cat}
               isOpen={openAccordion === cat.id}
               onToggle={() => toggleAccordion(cat.id)}
-              onSelectService={handleProtectedAction}
+              onSelectService={handleSelectService}
             />
           ))}
         </div>
@@ -89,14 +74,6 @@ export default function CyberCafePage() {
         {/* Trust Bar */}
         <CyberTrustBar />
       </div>
-
-      {/* Auth Modal */}
-      <AuthModal
-        isOpen={showLoginModal}
-        onClose={() => setShowLoginModal(false)}
-        pendingUrl={pendingUrl}
-        brandName="GROW TECH DIGITAL"
-      />
     </main>
   );
 }
