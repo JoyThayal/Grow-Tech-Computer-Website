@@ -35,16 +35,16 @@ export const cyberCategories: CyberCategory[] = [
     tag: "⚡ LIMITED TIME / LIVE",
     timing: "Live When Active",
     services: [
-      {
-        name: "Special Government Scholarship Form",
-        price: "₹100",
-        status: "seasonal",
-      },
-      {
-        name: "Seasonal Admission / Recruitment Portal",
-        price: "₹150",
-        status: "seasonal",
-      },
+      // {
+      //   name: "Special Government Scholarship Form",
+      //   price: "₹100",
+      //   status: "seasonal",
+      // },
+      // {
+      //   name: "Seasonal Admission / Recruitment Portal",
+      //   price: "₹150",
+      //   status: "seasonal",
+      // },
     ],
   },
   {
@@ -55,11 +55,12 @@ export const cyberCategories: CyberCategory[] = [
     tag: "AADHAAR DESK",
     timing: "Instant / 10 Mins",
     services: [
-      { name: "Aadhaar Seva Kendra Appointment", price: "₹50" },
-      { name: "Aadhaar PVC Card Order", price: "₹120" },
       { name: "Aadhaar Mobile Number Update", price: "₹120" },
-      { name: "Aadhaar Email Update", price: "₹120" },
       { name: "Aadhaar Address Update", price: "₹150" },
+      { name: "Aadhaar Email Update", price: "₹120" },
+      { name: "Aadhaar PVC Card Order", price: "₹120" },
+      { name: "Aadhaar Seva Kendra Appointment For New Aadhaar Creation", price: "₹30" },
+      { name: "Aadhaar Seva Kendra Appointment For Demographic Update", price: "₹30" },
     ],
   },
   {

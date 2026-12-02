@@ -1,6 +1,11 @@
 "use client";
 
-import { ChevronDown, ChevronRight, Clock } from "lucide-react";
+import {
+  ChevronDown,
+  ChevronRight,
+  BellRing,
+  MessageSquarePlus,
+} from "lucide-react";
 import { CyberCategory } from "@/app/data/cyberCafeServicesData";
 
 interface Props {
@@ -21,6 +26,7 @@ export default function CyberCategoryCard({
 }: Props) {
   const Icon = cat.icon;
   const isSeasonal = cat.id === "seasonal_services";
+  const hasServices = cat.services && cat.services.length > 0;
 
   return (
     <div
@@ -49,11 +55,15 @@ export default function CyberCategoryCard({
             <span
               className={`text-[10px] font-mono uppercase tracking-wider px-2.5 py-1 rounded-full ${
                 isSeasonal
-                  ? "text-white bg-cyan-950/40 border border-white/20 font-bold shadow-md animate-pulse"
+                  ? hasServices
+                    ? "text-white bg-cyan-950/40 border border-white/20 font-bold shadow-md animate-pulse"
+                    : "text-cyan-100 bg-cyan-950/40 border border-white/20 font-semibold"
                   : "text-slate-500 shadow-[inset_2px_2px_4px_#c8d0d8,inset_-2px_-2px_4px_#ffffff]"
               }`}
             >
-              {cat.tag}
+              {isSeasonal && !hasServices
+                ? "STANDBY · NO ACTIVE PORTAL"
+                : cat.tag}
             </span>
           </div>
 
@@ -107,85 +117,91 @@ export default function CyberCategoryCard({
           {cat.desc}
         </p>
 
-        <div
-          className={`flex items-center justify-between px-2 pb-2 text-[10px] font-mono uppercase tracking-wider ${
-            isSeasonal ? "text-cyan-100/70" : "text-slate-400"
-          }`}
-        >
-          <span>Service Name</span>
-        </div>
-
-        <div className="space-y-2">
-          {cat.services.map((srv, i) => {
-            const targetUrl = `/book?category=CyberCafe&service=${encodeURIComponent(cat.title)}&issue=${encodeURIComponent(srv.name)}&price=${encodeURIComponent(srv.price)}`;
-            return (
-              <a
-                key={i}
-                href={targetUrl}
-                onClick={(e) => onSelectService(e, targetUrl)}
-                className={`group flex items-center justify-between gap-3 text-xs px-3.5 py-2.5 sm:px-4 sm:py-3 rounded-xl transition-all cursor-pointer active:scale-[0.98] ${
-                  isSeasonal
-                    ? "bg-cyan-950/30 text-white hover:bg-cyan-900/60 border border-white/20 shadow-inner"
-                    : "text-slate-700 shadow-[inset_2px_2px_5px_#c8d0d8,inset_-2px_-2px_5px_#ffffff] hover:shadow-[4px_4px_8px_#c5ccd4,-4px_-4px_8px_#ffffff]"
-                }`}
-              >
-                <div className="flex items-center gap-2">
-                  <span className="font-medium transition-colors leading-snug">
-                    {srv.name}
-                  </span>
-                  {srv.status === "seasonal" && (
-                    <span className="text-[9px] font-mono bg-white/20 text-white px-2 py-0.5 rounded border border-white/30 uppercase font-bold shrink-0">
-                      Urgent
-                    </span>
-                  )}
-                </div>
-
-                <div className="flex items-center gap-1.5 shrink-0">
-                  <ChevronRight
-                    className={`w-3.5 h-3.5 transition-transform ${
-                      isSeasonal
-                        ? "text-white"
-                        : "text-slate-400 group-hover:text-cyan-600"
-                    } group-hover:translate-x-0.5`}
-                  />
-                </div>
-              </a>
-            );
-          })}
-        </div>
-
-        <div
-          className={`pt-4 mt-4 border-t flex items-center justify-between text-xs ${
-            isSeasonal
-              ? "border-cyan-300/30 text-cyan-100"
-              : "border-slate-300/50 text-slate-500"
-          }`}
-        >
-          <div className="flex items-center gap-1.5 font-mono text-[11px]">
-            <Clock
-              className={`w-3.5 h-3.5 ${
-                isSeasonal ? "text-white" : "text-cyan-600"
+        {hasServices ? (
+          <>
+            <div
+              className={`flex items-center justify-between px-2 pb-2 text-[10px] font-mono uppercase tracking-wider ${
+                isSeasonal ? "text-cyan-100/70" : "text-slate-400"
               }`}
-            />
-            <span>Est: {cat.timing}</span>
+            >
+              <span>Service Name</span>
+            </div>
+
+            <div className="space-y-2">
+              {cat.services.map((srv, i) => {
+                const targetUrl = `/book?category=CyberCafe&service=${encodeURIComponent(cat.title)}&issue=${encodeURIComponent(srv.name)}&price=${encodeURIComponent(srv.price)}`;
+                return (
+                  <a
+                    key={i}
+                    href={targetUrl}
+                    onClick={(e) => onSelectService(e, targetUrl)}
+                    className={`group flex items-center justify-between gap-3 text-xs px-3.5 py-2.5 sm:px-4 sm:py-3 rounded-xl transition-all cursor-pointer active:scale-[0.98] ${
+                      isSeasonal
+                        ? "bg-cyan-950/30 text-white hover:bg-cyan-900/60 border border-white/20 shadow-inner"
+                        : "text-slate-700 shadow-[inset_2px_2px_5px_#c8d0d8,inset_-2px_-2px_5px_#ffffff] hover:shadow-[4px_4px_8px_#c5ccd4,-4px_-4px_8px_#ffffff]"
+                    }`}
+                  >
+                    <div className="flex items-center gap-2">
+                      <span className="font-medium transition-colors leading-snug">
+                        {srv.name}
+                      </span>
+                      {srv.status === "seasonal" && (
+                        <span className="text-[9px] font-mono bg-white/20 text-white px-2 py-0.5 rounded border border-white/30 uppercase font-bold shrink-0">
+                          Urgent
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <ChevronRight
+                        className={`w-3.5 h-3.5 transition-transform ${
+                          isSeasonal
+                            ? "text-white"
+                            : "text-slate-400 group-hover:text-cyan-600"
+                        } group-hover:translate-x-0.5`}
+                      />
+                    </div>
+                  </a>
+                );
+              })}
+            </div>
+          </>
+        ) : (
+          /* 💤 যখন কোনো সিজনাল সার্ভিস চালু থাকবে না (services: []) */
+          <div
+            className={`rounded-2xl p-4 text-center space-y-3 ${
+              isSeasonal
+                ? "bg-cyan-950/30 border border-white/20 text-white"
+                : "bg-[#e6ecf2] text-slate-600 shadow-[inset_2px_2px_5px_#c8d0d8,inset_-2px_-2px_5px_#ffffff]"
+            }`}
+          >
+            <div className="w-9 h-9 rounded-full bg-white/15 border border-white/25 flex items-center justify-center mx-auto">
+              <BellRing className="w-4 h-4 text-white" />
+            </div>
+            <div className="space-y-1">
+              <p className="text-xs font-bold">
+                No Special Portal Active Right Now
+              </p>
+              <p className="text-[11px] leading-relaxed opacity-85">
+                Scholarship, exam & government scheme portals appear here as
+                soon as they go live. Need help with a specific form?
+              </p>
+            </div>
+            <a
+              href={`/book?category=CyberCafe&service=${encodeURIComponent(cat.title)}&issue=${encodeURIComponent("Custom Form / Portal Inquiry")}&price=${encodeURIComponent("Counter Quote")}`}
+              onClick={(e) =>
+                onSelectService(
+                  e,
+                  `/book?category=CyberCafe&service=${encodeURIComponent(cat.title)}&issue=${encodeURIComponent("Custom Form / Portal Inquiry")}&price=${encodeURIComponent("Counter Quote")}`,
+                )
+              }
+              className="inline-flex items-center justify-center gap-1.5 w-full py-2.5 px-3 rounded-xl bg-white text-cyan-800 hover:bg-cyan-50 font-bold text-xs shadow-md transition-all active:scale-[0.98] cursor-pointer"
+            >
+              <MessageSquarePlus className="w-3.5 h-3.5" />
+              <span>Ask About a Specific Form</span>
+            </a>
           </div>
-          {(() => {
-            const fullServiceUrl = `/book?category=CyberCafe&service=${encodeURIComponent(cat.title)}`;
-            return (
-              <a
-                href={fullServiceUrl}
-                onClick={(e) => onSelectService(e, fullServiceUrl)}
-                className={`font-bold transition cursor-pointer text-xs ${
-                  isSeasonal
-                    ? "text-white hover:text-cyan-200 underline underline-offset-4"
-                    : "text-cyan-600 hover:text-cyan-700"
-                }`}
-              >
-                Book Category →
-              </a>
-            );
-          })()}
-        </div>
+        )}
       </div>
     </div>
   );

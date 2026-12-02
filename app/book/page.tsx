@@ -224,6 +224,7 @@ function BookingCanvas() {
               service={service}
               issue={issue}
               exactPrice={exactPrice}
+              isCyberCafe={isCyberCafe}
               assignedDay={assignedDay}
               assignedSlot={assignedSlot}
               theme={theme}

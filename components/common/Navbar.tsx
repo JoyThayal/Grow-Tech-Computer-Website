@@ -37,21 +37,33 @@ export default function Navbar() {
   return (
     <header className="w-full fixed top-0 left-0 z-50 p-3 sm:p-5">
       <nav className="max-w-7xl mx-auto bg-black/20 backdrop-blur-md border border-white/10 flex items-center justify-between rounded-full px-4 sm:px-6 py-2 text-white shadow-lg">
-        <div className="flex items-center justify-center gap-2 sm:gap-3">
-          <Link href="/">
-            <Image
-              src="/images/logo.png"
-              width={90}
-              height={90}
-              alt="Logo"
-              className="w-16 sm:w-20 md:w-22.5 object-contain"
-              priority
-            />
-          </Link>
-          <span className="uppercase font-semibold hidden sm:block text-sm">
-            Computer Services
+        {/* Logo + Styled Computer Solutions Tag */}
+        <Link href="/" className="flex items-center gap-2.5 sm:gap-3.5 group">
+          <Image
+            src="/images/logo.png"
+            width={90}
+            height={90}
+            alt="Logo"
+            className="w-16 sm:w-20 md:w-22.5 object-contain"
+            priority
+          />
+
+          <div className="hidden sm:flex items-center gap-3">
+            <span className="h-5 w-px bg-white/25" />
+            <div className="flex flex-col leading-none">
+              <span className="text-[11px] lg:text-xs font-mono font-bold tracking-[0.22em] uppercase bg-linear-to-r from-cyan-300 via-white to-cyan-200 bg-clip-text text-transparent group-hover:from-cyan-200 group-hover:to-cyan-400 transition-all">
+                Computer Solutions
+              </span>
+              <span className="text-[9px] font-mono tracking-[0.18em] text-white/60 uppercase mt-1">
+                Sales · Repair · Cyber Cafe
+              </span>
+            </div>
+          </div>
+
+          <span className="sm:hidden text-[9px] font-mono font-bold tracking-[0.15em] uppercase text-cyan-300 bg-white/10 border border-white/15 px-2 py-0.5 rounded-full">
+            Computer Solutions
           </span>
-        </div>
+        </Link>
 
         {/* Desktop Menu */}
         <div className="hidden md:flex items-center gap-7 text-sm font-medium">
@@ -139,10 +151,6 @@ export default function Navbar() {
               )}
             </AnimatePresence>
           </div>
-
-          <Link href="/about" className="hover:text-cyan-300 transition">
-            About
-          </Link>
         </div>
 
         {/* Action Buttons */}
@@ -235,13 +243,6 @@ export default function Navbar() {
             </div>
 
             <div className="h-px bg-white/10 my-1" />
-            <Link
-              href="/about"
-              onClick={() => setIsOpen(false)}
-              className="py-1.5 px-3 text-sm hover:text-cyan-300"
-            >
-              About
-            </Link>
           </motion.div>
         )}
       </AnimatePresence>
