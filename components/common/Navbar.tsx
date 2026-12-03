@@ -1,10 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-import { ChevronDown, Wrench, Printer } from "lucide-react";
+import { ChevronDown, Wrench, Printer, PhoneCall } from "lucide-react";
 
 const servicePages = [
   {
@@ -34,39 +34,56 @@ export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const [dropdown, setDropdown] = useState<string | null>(null);
 
+  // 🎯 HeroSection-এর "Get a Quote" বাটন থেকে সিগন্যাল পেলে মেনু খুলবে
+  useEffect(() => {
+    const handleOpenServices = () => {
+      if (window.innerWidth < 768) {
+        // মোবাইলে ৩-লাইনের হ্যামবার্গার মেনু খুলবে
+        setIsOpen(true);
+      } else {
+        // ডেস্কটপে Services ড্রপডাউন খুলবে
+        setDropdown("services");
+      }
+    };
+
+    window.addEventListener("open-nav-services", handleOpenServices);
+    return () =>
+      window.removeEventListener("open-nav-services", handleOpenServices);
+  }, []);
+
   return (
-    <header className="w-full fixed top-0 left-0 z-50 p-3 sm:p-5">
-      <nav className="max-w-7xl mx-auto bg-black/20 backdrop-blur-md border border-white/10 flex items-center justify-between rounded-full px-4 sm:px-6 py-2 text-white shadow-lg">
-        {/* Logo + Styled Computer Solutions Tag */}
-        <Link href="/" className="flex items-center gap-2.5 sm:gap-3.5 group">
+    <header className="w-full fixed top-0 left-0 z-50 px-2.5 py-2.5 sm:p-5">
+      <nav className="max-w-7xl mx-auto bg-black/20 backdrop-blur-md border border-white/10 flex items-center justify-between gap-2 rounded-full px-3 sm:px-6 py-1.5 sm:py-2 text-white shadow-lg">
+        {/* Logo + Clean Minimal Brand Tag */}
+        <Link
+          href="/"
+          onClick={() => setIsOpen(false)}
+          className="flex items-center gap-2 sm:gap-3.5 group min-w-0 shrink"
+        >
           <Image
             src="/images/logo.png"
             width={90}
             height={90}
-            alt="Logo"
-            className="w-16 sm:w-20 md:w-22.5 object-contain"
+            alt="Grow Tech Logo"
+            className="w-13 sm:w-18 md:w-20 object-contain shrink-0"
             priority
           />
 
-          <div className="hidden sm:flex items-center gap-3">
-            <span className="h-5 w-px bg-white/25" />
-            <div className="flex flex-col leading-none">
-              <span className="text-[11px] lg:text-xs font-mono font-bold tracking-[0.22em] uppercase bg-linear-to-r from-cyan-300 via-white to-cyan-200 bg-clip-text text-transparent group-hover:from-cyan-200 group-hover:to-cyan-400 transition-all">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+            <span className="h-4 sm:h-5 w-px bg-white/25 shrink-0" />
+            <div className="flex flex-col leading-none min-w-0">
+              <span className="text-[9.5px] sm:text-[11px] lg:text-xs font-mono font-bold tracking-[0.14em] sm:tracking-[0.22em] uppercase bg-linear-to-r from-cyan-300 via-white to-cyan-200 bg-clip-text text-transparent group-hover:from-cyan-200 group-hover:to-cyan-400 transition-all truncate">
                 Computer Solutions
               </span>
-              <span className="text-[9px] font-mono tracking-[0.18em] text-white/60 uppercase mt-1">
+              <span className="hidden lg:block text-[9px] font-mono tracking-[0.18em] text-white/60 uppercase mt-1 truncate">
                 Sales · Repair · Cyber Cafe
               </span>
             </div>
           </div>
-
-          <span className="sm:hidden text-[9px] font-mono font-bold tracking-[0.15em] uppercase text-cyan-300 bg-white/10 border border-white/15 px-2 py-0.5 rounded-full">
-            Computer Solutions
-          </span>
         </Link>
 
-        {/* Desktop Menu */}
-        <div className="hidden md:flex items-center gap-7 text-sm font-medium">
+        {/* Desktop & Tablet Menu */}
+        <div className="hidden md:flex items-center gap-5 lg:gap-7 text-sm font-medium shrink-0">
           <Link href="/" className="hover:text-cyan-300 transition">
             Home
           </Link>
@@ -77,8 +94,14 @@ export default function Navbar() {
             onMouseEnter={() => setDropdown("services")}
             onMouseLeave={() => setDropdown(null)}
           >
-            <button className="flex items-center gap-1 hover:text-cyan-300 transition py-2 cursor-pointer">
-              Services{" "}
+            <button
+              type="button"
+              onClick={() =>
+                setDropdown(dropdown === "services" ? null : "services")
+              }
+              className="flex items-center gap-1 hover:text-cyan-300 transition py-2 cursor-pointer"
+            >
+              <span>Services</span>
               <ChevronDown
                 className={`w-4 h-4 transition-transform ${dropdown === "services" ? "rotate-180 text-cyan-300" : ""}`}
               />
@@ -89,7 +112,7 @@ export default function Navbar() {
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: 10 }}
-                  className="absolute top-full -left-4 w-64 bg-slate-950/95 backdrop-blur-xl border border-white/15 rounded-2xl p-2 shadow-2xl flex flex-col gap-1"
+                  className="absolute top-full left-1/2 -translate-x-1/2 lg:left-0 lg:translate-x-0 w-64 bg-slate-950/95 backdrop-blur-xl border border-white/15 rounded-2xl p-2 shadow-2xl flex flex-col gap-1"
                 >
                   {servicePages.map((item) => {
                     const Icon = item.icon;
@@ -97,16 +120,17 @@ export default function Navbar() {
                       <Link
                         key={item.href}
                         href={item.href}
+                        onClick={() => setDropdown(null)}
                         className="flex items-center gap-3 p-2 rounded-xl hover:bg-white/10 transition"
                       >
-                        <div className="p-2 rounded-lg bg-cyan-500/10 text-cyan-400">
+                        <div className="p-2 rounded-lg bg-cyan-500/10 text-cyan-400 shrink-0">
                           <Icon className="w-4 h-4" />
                         </div>
-                        <div>
-                          <div className="text-xs font-bold text-white">
+                        <div className="min-w-0">
+                          <div className="text-xs font-bold text-white truncate">
                             {item.name}
                           </div>
-                          <div className="text-[10px] text-slate-400">
+                          <div className="text-[10px] text-slate-400 truncate">
                             {item.desc}
                           </div>
                         </div>
@@ -124,8 +148,14 @@ export default function Navbar() {
             onMouseEnter={() => setDropdown("explore")}
             onMouseLeave={() => setDropdown(null)}
           >
-            <button className="flex items-center gap-1 hover:text-cyan-300 transition py-2 cursor-pointer">
-              Explore{" "}
+            <button
+              type="button"
+              onClick={() =>
+                setDropdown(dropdown === "explore" ? null : "explore")
+              }
+              className="flex items-center gap-1 hover:text-cyan-300 transition py-2 cursor-pointer"
+            >
+              <span>Explore</span>
               <ChevronDown
                 className={`w-4 h-4 transition-transform ${dropdown === "explore" ? "rotate-180 text-cyan-300" : ""}`}
               />
@@ -136,12 +166,13 @@ export default function Navbar() {
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: 10 }}
-                  className="absolute top-full -left-6 w-44 bg-slate-950/95 backdrop-blur-xl border border-white/15 rounded-2xl p-2 shadow-2xl flex flex-col gap-1 text-xs"
+                  className="absolute top-full right-0 lg:left-0 lg:right-auto w-44 bg-slate-950/95 backdrop-blur-xl border border-white/15 rounded-2xl p-2 shadow-2xl flex flex-col gap-1 text-xs"
                 >
                   {homeSections.map((sec) => (
                     <Link
                       key={sec.href}
                       href={sec.href}
+                      onClick={() => setDropdown(null)}
                       className="p-2 rounded-lg hover:bg-white/10 text-slate-300 hover:text-cyan-300 transition"
                     >
                       {sec.name}
@@ -154,26 +185,41 @@ export default function Navbar() {
         </div>
 
         {/* Action Buttons */}
-        <div className="flex items-center gap-2 sm:gap-3">
+        <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
+          {/* 📱 Mobile Contact Icon Only */}
           <Link
             href="/contact"
-            className="bg-white text-slate-950 font-semibold px-4 py-1.5 rounded-full hover:bg-cyan-100 transition text-xs sm:text-sm shadow-sm"
+            onClick={() => setIsOpen(false)}
+            aria-label="Contact Us"
+            className="sm:hidden w-8 h-8 rounded-full bg-white text-slate-950 flex items-center justify-center hover:bg-cyan-100 active:scale-95 transition shadow-sm shrink-0"
+          >
+            <PhoneCall className="w-3.5 h-3.5" />
+          </Link>
+
+          {/* 💻 Tablet & Desktop Contact Button */}
+          <Link
+            href="/contact"
+            onClick={() => setIsOpen(false)}
+            className="hidden sm:inline-flex bg-white text-slate-950 font-semibold px-4 py-1.5 rounded-full hover:bg-cyan-100 transition text-xs md:text-sm shadow-sm whitespace-nowrap"
           >
             Contact Us
           </Link>
 
+          {/* Hamburger Button */}
           <button
+            type="button"
             onClick={() => setIsOpen(!isOpen)}
             aria-label="Toggle menu"
-            className="md:hidden w-8.5 h-8.5 sm:w-9 sm:h-9 flex flex-col items-center justify-center gap-1 rounded-full bg-white/10 cursor-pointer"
+            aria-expanded={isOpen}
+            className="md:hidden w-8 h-8 sm:w-9 sm:h-9 flex flex-col items-center justify-center gap-1 rounded-full bg-white/10 hover:bg-white/20 transition cursor-pointer shrink-0"
           >
             <motion.span
               animate={
                 isOpen
-                  ? { rotate: 45, y: 6, backgroundColor: "#22d3ee" }
+                  ? { rotate: 45, y: 5.5, backgroundColor: "#22d3ee" }
                   : { rotate: 0, y: 0, backgroundColor: "#fff" }
               }
-              className="w-4.5 h-0.5 rounded-full block"
+              className="w-4 h-0.5 rounded-full block"
             />
             <motion.span
               animate={
@@ -181,68 +227,81 @@ export default function Navbar() {
                   ? { opacity: 0 }
                   : { opacity: 1, backgroundColor: "#fff" }
               }
-              className="w-4.5 h-0.5 rounded-full block"
+              className="w-4 h-0.5 rounded-full block"
             />
             <motion.span
               animate={
                 isOpen
-                  ? { rotate: -45, y: -6, backgroundColor: "#22d3ee" }
+                  ? { rotate: -45, y: -5.5, backgroundColor: "#22d3ee" }
                   : { rotate: 0, y: 0, backgroundColor: "#fff" }
               }
-              className="w-4.5 h-0.5 rounded-full block"
+              className="w-4 h-0.5 rounded-full block"
             />
           </button>
         </div>
       </nav>
 
-      {/* Mobile Menu */}
+      {/* Mobile Dropdown Menu */}
       <AnimatePresence>
         {isOpen && (
           <motion.div
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
-            className="md:hidden mt-2 bg-black/85 backdrop-blur-2xl border border-white/10 rounded-2xl p-4 flex flex-col gap-2 max-h-[80vh] overflow-y-auto"
+            className="md:hidden mt-2 mx-auto max-w-lg bg-slate-950/95 backdrop-blur-2xl border border-white/15 rounded-2xl p-4 flex flex-col gap-2.5 max-h-[82vh] overflow-y-auto text-white shadow-2xl"
           >
             <Link
               href="/"
               onClick={() => setIsOpen(false)}
-              className="py-1.5 px-3 text-sm font-medium hover:text-cyan-300"
+              className="py-2 px-3 rounded-xl text-sm font-semibold hover:bg-white/10 hover:text-cyan-300 transition"
             >
               Home
             </Link>
 
-            <div className="text-[11px] font-mono uppercase text-slate-400 px-3 pt-1">
+            <div className="text-[10px] font-mono uppercase tracking-wider text-slate-400 px-3 pt-1">
               Services
             </div>
-            {servicePages.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setIsOpen(false)}
-                className="py-1.5 px-3 text-xs text-cyan-200 hover:text-cyan-300"
-              >
-                {item.name}
-              </Link>
-            ))}
-
-            <div className="text-[11px] font-mono uppercase text-slate-400 px-3 pt-2">
-              Sections
+            <div className="grid grid-cols-1 gap-1.5">
+              {servicePages.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setIsOpen(false)}
+                    className="flex items-center gap-3 p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/5 transition"
+                  >
+                    <div className="p-2 rounded-lg bg-cyan-500/15 text-cyan-400 shrink-0">
+                      <Icon className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <div className="text-xs font-bold text-white">
+                        {item.name}
+                      </div>
+                      <div className="text-[10px] text-slate-400">
+                        {item.desc}
+                      </div>
+                    </div>
+                  </Link>
+                );
+              })}
             </div>
-            <div className="grid grid-cols-2 gap-1 px-1">
+
+            <div className="text-[10px] font-mono uppercase tracking-wider text-slate-400 px-3 pt-1">
+              Explore Sections
+            </div>
+            <div className="grid grid-cols-2 gap-1.5">
               {homeSections.map((sec) => (
                 <Link
                   key={sec.href}
                   href={sec.href}
                   onClick={() => setIsOpen(false)}
-                  className="py-1 px-2 text-xs text-slate-300 hover:text-cyan-300 rounded hover:bg-white/5"
+                  className="py-2 px-3 text-xs text-slate-200 hover:text-cyan-300 rounded-xl bg-white/5 hover:bg-white/10 transition truncate"
                 >
                   {sec.name}
                 </Link>
               ))}
             </div>
-
-            <div className="h-px bg-white/10 my-1" />
           </motion.div>
         )}
       </AnimatePresence>

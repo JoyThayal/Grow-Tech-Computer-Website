@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { ArrowUpRight } from "lucide-react";
 import { heroItems } from "@/app/data/heroData";
 
 export default function HeroSection() {
@@ -51,18 +52,15 @@ export default function HeroSection() {
             digital services—get everything done under one roof with expert
             care.
           </p>
-          <div className="flex flex-wrap justify-center lg:justify-start gap-3 sm:gap-4 pt-2">
-            <Link
-              href="/contact"
-              className="bg-white text-slate-900 font-bold px-5 sm:px-6 py-2 rounded-full hover:bg-cyan-100 transition shadow-lg cursor-pointer text-sm sm:text-base inline-block text-center"
-            >
-              Contact Us
-            </Link>
+
+          {/* 🎯 Single Clean Button → Direct /book */}
+          <div className="pt-2">
             <Link
               href="/book"
-              className="border border-white/80 text-white font-medium px-5 sm:px-6 py-2 rounded-full hover:bg-white/10 transition text-sm sm:text-base"
+              className="group bg-white text-slate-900 font-bold px-6 sm:px-7 py-2.5 sm:py-3 rounded-full hover:bg-cyan-100 transition shadow-xl cursor-pointer text-sm sm:text-base inline-flex items-center gap-2 active:scale-95"
             >
-              Our Services
+              <span>Get a Quote</span>
+              <ArrowUpRight className="w-4 h-4 sm:w-5 sm:h-5 text-cyan-700 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
             </Link>
           </div>
         </div>
@@ -132,7 +130,6 @@ export default function HeroSection() {
       </div>
 
       {/* ================= বটম ডট/বাটন ================= */}
-      {/* মোবাইলে নিচে সেন্টারে থাকবে, আর ডেস্কটপে (lg) আগের মতো bottom-8 right-12 */}
       <div className="absolute bottom-5 lg:bottom-8 left-1/2 -translate-x-1/2 lg:left-auto lg:translate-x-0 lg:right-12 z-20 flex items-center gap-2.5 sm:gap-3 bg-black/20 backdrop-blur-md p-1.5 sm:p-2 rounded-full border border-white/20 shadow-2xl">
         {heroItems.map((item, index) => (
           <button

@@ -10,9 +10,151 @@ export interface ServiceRequirement {
 }
 
 export const cyberServiceRequirements: ServiceRequirement[] = [
+  // ================= SEASONAL & SPECIAL PORTAL =================
+  {
+    keywords: ["seasonal", "custom form / portal inquiry"],
+    title: "Seasonal / Special Portal — General Checklist",
+    items: [
+      {
+        type: "Identity & Contact",
+        documents: "Aadhaar Card & Active Mobile Number (for OTP)",
+      },
+      {
+        type: "Supporting Docs",
+        documents: "Marksheet / Income / Caste Certificate (as per portal)",
+      },
+      {
+        type: "Bank & Photo",
+        documents: "Bank Passbook Copy & 1 Passport Size Photo",
+      },
+    ],
+  },
+
+  // ================= AADHAAR SERVICES =================
+  {
+    keywords: ["aadhaar mobile number update"],
+    title: "Aadhaar Mobile Number Update — Required Details",
+    items: [
+      {
+        type: "Aadhaar Proof",
+        documents: "Aadhaar Card, Enrollment ID",
+      },
+      {
+        type: "Appearing",
+        documents: "Physical appearing needed in shop",
+      },
+      {
+        type: "Linked Mobile",
+        documents: "Linked Mobile Number",
+      },
+      {
+        type: "Current Mobile",
+        documents: "Current Mobile Number",
+      },
+    ],
+  },
+  {
+    keywords: ["aadhaar address update"],
+    title: "Aadhaar Address Update — Required Documents",
+    items: [
+      {
+        type: "Identity Proof",
+        documents: "Aadhaar Card",
+      },
+      {
+        type: "Contact No",
+        documents: "Aadhaar Linked Mobile Number",
+      },
+      {
+        type: "Address Proof",
+        documents:
+          "Voter Card, Ration Card, Head of the Family Member's Aadhaar Card",
+      },
+      {
+        type: "Appearing",
+        documents: "Physical appearing needed in shop",
+      },
+    ],
+  },
+  {
+    keywords: ["aadhaar email update"],
+    title: "Aadhaar Email Update — Required Documents",
+    items: [
+      {
+        type: "Identity Proof",
+        documents: "Aadhaar Card",
+      },
+      {
+        type: "Contact No",
+        documents: "Aadhaar Linked Mobile Number",
+      },
+      {
+        type: "Linked Email",
+        documents: "Linked Email Address",
+      },
+      {
+        type: "Current Mobile",
+        documents: "Current Mobile Number",
+      },
+      {
+        type: "Appearing",
+        documents: "Physical appearing needed in shop",
+      },
+    ],
+  },
+  {
+    keywords: ["aadhaar pvc card order"],
+    title: "Aadhaar PVC Card Order — Required Documents",
+    items: [
+      {
+        type: "Aadhaar Proof",
+        documents: "Aadhaar Card, Enrollment ID",
+      },
+      {
+        type: "Linked No",
+        documents: "Aadhaar Linked Mobile Number",
+      },
+    ],
+  },
+  {
+    keywords: ["for new aadhaar creation"],
+    title:
+      "Aadhaar Seva Kendra Appointment (New Aadhaar Creation) — Required Documents",
+    items: [
+      {
+        type: "Identity Proof",
+        documents:
+          "Birth Certificate (if above 5 years: Ration Card, Voter Card)",
+      },
+      {
+        type: "Birth Proof",
+        documents: "Birth Certificate",
+      },
+      {
+        type: "Contact Detail",
+        documents: "Guardian's or Self Mobile Number, Email ID",
+      },
+    ],
+  },
+  {
+    keywords: ["for demographic update"],
+    title:
+      "Aadhaar Seva Kendra Appointment (Demographic Update) — Required Documents",
+    items: [
+      {
+        type: "Identity Proof",
+        documents: "Aadhaar Card",
+      },
+      {
+        type: "Contact No",
+        documents: "Aadhaar Linked Mobile Number",
+      },
+    ],
+  },
+
   // ================= PAN CARD SERVICES =================
   {
-    keywords: ["apply for new pan card", "pan card creation"],
+    keywords: ["apply for new pan card"],
     title: "PAN Card Creation — Required Documents",
     items: [
       {
@@ -39,7 +181,7 @@ export const cyberServiceRequirements: ServiceRequirement[] = [
     ],
   },
   {
-    keywords: ["pan card correction", "data update"],
+    keywords: ["pan card correction"],
     title: "PAN Card Correction — Required Documents",
     items: [
       {
@@ -69,125 +211,345 @@ export const cyberServiceRequirements: ServiceRequirement[] = [
       },
     ],
   },
-
-  // ================= AADHAAR SERVICES =================
   {
-    keywords: ["for demographic update", "demographic updates"],
-    title:
-      "Aadhaar Seva Kendra Appointment (Demographic Update) — Required Documents",
+    keywords: ["pan–aadhaar linking", "pan-aadhaar linking"],
+    title: "PAN–Aadhaar Linking — Required Documents",
     items: [
       {
-        type: "Identity Proof",
-        documents: "Aadhaar Card",
+        type: "PAN Details",
+        documents: "PAN Card Copy",
+      },
+      {
+        type: "Aadhaar Details",
+        documents: "Aadhaar Card Copy",
       },
       {
         type: "Contact No",
-        documents: "Aadhaar Linked Mobile Number",
+        documents: "Active Mobile Number (for OTP verification)",
       },
     ],
   },
+
+  // ================= VOTER ID SERVICES (DEMO) =================
   {
-    keywords: ["aadhaar address update", "address update"],
-    title: "Aadhaar Address Update — Required Documents",
+    keywords: ["apply for new voter id card"],
+    title: "New Voter ID Application — Required Documents",
     items: [
       {
-        type: "Identity Proof",
-        documents: "Aadhaar Card",
-      },
-      {
-        type: "Contact No",
-        documents: "Aadhaar Linked Mobile Number",
+        type: "Age & Birth Proof",
+        documents: "Birth Certificate, Madhyamik Admit Card, Aadhaar Card",
       },
       {
         type: "Address Proof",
-        documents:
-          "Voter Card, Ration Card, Head of the Family Member's Aadhaar Card",
+        documents: "Aadhaar Card, Ration Card",
       },
       {
-        type: "Appearing",
-        documents: "Physical appearing needed in shop",
+        type: "Family EPIC",
+        documents: "Father's / Mother's / Spouse's Voter ID Card Copy",
+      },
+      {
+        type: "Photo & Contact",
+        documents: "1 Passport Size Photo & Active Mobile Number",
       },
     ],
   },
   {
-    keywords: ["aadhaar email update", "email update"],
-    title: "Aadhaar Email Update — Required Documents",
+    keywords: ["voter id correction"],
+    title: "Voter ID Correction — Required Documents",
     items: [
       {
-        type: "Identity Proof",
-        documents: "Aadhaar Card",
+        type: "Existing Voter ID",
+        documents: "Old Voter ID Card Copy",
+      },
+      {
+        type: "Supporting Proof",
+        documents:
+          "Aadhaar Card / Birth Certificate / Ration Card (as per correction)",
       },
       {
         type: "Contact No",
-        documents: "Aadhaar Linked Mobile Number",
-      },
-      {
-        type: "Linked Email",
-        documents: "Linked Email Address",
-      },
-      {
-        type: "Current Mobile",
-        documents: "Current Mobile Number",
-      },
-      {
-        type: "Appearing",
-        documents: "Physical appearing needed in shop",
+        documents: "Active Mobile Number (for OTP)",
       },
     ],
   },
   {
-    keywords: ["for new aadhaar creation", "new aadhar creation"],
-    title:
-      "Aadhaar Seva Kendra Appointment (New Aadhaar Creation) — Required Documents",
+    keywords: ["mobile number linking with voter id"],
+    title: "Voter ID Mobile Number Linking — Required Documents",
     items: [
+      {
+        type: "Voter Proof",
+        documents: "Voter ID Card Copy",
+      },
       {
         type: "Identity Proof",
+        documents: "Aadhaar Card Copy",
+      },
+      {
+        type: "Mobile No",
+        documents: "Mobile Number to be linked (for OTP)",
+      },
+    ],
+  },
+
+  // ================= RATION CARD SERVICES (DEMO) =================
+  {
+    keywords: ["apply for new ration card"],
+    title: "New Ration Card Application — Required Documents",
+    items: [
+      {
+        type: "Identity & Age",
+        documents: "Aadhaar Card (Birth Certificate if below 5 years)",
+      },
+      {
+        type: "Family Ration Card",
+        documents: "Head of Family's Digital Ration Card Copy",
+      },
+      {
+        type: "Contact No",
+        documents: "Aadhaar / Family Linked Mobile Number",
+      },
+    ],
+  },
+  {
+    keywords: ["ration card update / correction"],
+    title: "Ration Card Update / Correction — Required Documents",
+    items: [
+      {
+        type: "Ration Card",
+        documents: "Existing Digital Ration Card Copy",
+      },
+      {
+        type: "Identity Proof",
+        documents: "Aadhaar Card Copy",
+      },
+      {
+        type: "Contact No",
+        documents: "Registered Mobile Number (for OTP)",
+      },
+    ],
+  },
+  {
+    keywords: ["mobile number link / delink"],
+    title: "Ration Card Mobile Link / Delink — Required Documents",
+    items: [
+      {
+        type: "Ration Card",
+        documents: "Digital Ration Card Copy",
+      },
+      {
+        type: "Identity Proof",
+        documents: "Aadhaar Card Copy",
+      },
+      {
+        type: "Mobile No",
+        documents: "Active Mobile Number (for OTP)",
+      },
+    ],
+  },
+
+  // ================= PROPERTY SERVICES (DEMO) =================
+  {
+    keywords: [
+      "property tax — municipal area",
+      "property tax - municipal area",
+    ],
+    title: "Municipal Property Tax — Required Details",
+    items: [
+      {
+        type: "Property Details",
+        documents: "Holding Number / Assessee ID / Old Tax Receipt",
+      },
+      {
+        type: "Owner ID",
+        documents: "Owner's Aadhaar Card & Mobile Number",
+      },
+    ],
+  },
+  {
+    keywords: ["property revenue / khajna payment"],
+    title: "Property Revenue / Khajna Payment — Required Details",
+    items: [
+      {
+        type: "Land Details",
         documents:
-          "Birth Certificate (if above 5 years: Ration Card, Voter Card)",
+          "Mouza Name, JL No, Khatian No & Dag No (Porcha Copy / Old Khajna Receipt)",
       },
       {
-        type: "Birth Proof",
-        documents: "Birth Certificate",
+        type: "Contact No",
+        documents: "Applicant's Mobile Number",
       },
       {
-        type: "Contact Detail",
-        documents: "Guardian's or Self Mobile Number, Email ID",
-      },
-    ],
-  },
-  {
-    keywords: ["aadhaar pvc card order", "pvc card"],
-    title: "Aadhaar PVC Card Order — Required Documents",
-    items: [
-      {
-        type: "Aadhaar Proof",
-        documents: "Aadhaar Card, Enrollment ID",
-      },
-      {
-        type: "Linked No",
-        documents: "Aadhaar Linked Mobile Number",
+        type: "Identity Proof",
+        documents: "Applicant's Aadhaar Card Copy",
       },
     ],
   },
   {
-    keywords: ["aadhaar mobile number update", "aadhar mobile update"],
-    title: "Aadhaar Mobile Number Update — Required Details",
+    keywords: ["apply for porcha"],
+    title: "Porcha Application — Required Details",
     items: [
       {
-        type: "Aadhaar Proof",
-        documents: "Aadhaar Card, Enrollment ID",
+        type: "Land Information",
+        documents: "District, Block, Mouza, Khatian No / Dag No",
       },
       {
-        type: "Appearing",
-        documents: "Physical appearing needed in shop",
+        type: "Applicant Info",
+        documents: "Aadhaar Card & Active Mobile Number",
+      },
+    ],
+  },
+
+  // ================= TRADE LICENSE SERVICES (DEMO) =================
+  {
+    keywords: [
+      "new trade license application (municipal)",
+      "new trade license application (panchayat)",
+    ],
+    title: "New Trade License Application — Required Documents",
+    items: [
+      {
+        type: "Owner Identity",
+        documents: "Aadhaar Card, PAN Card & Passport Photo",
       },
       {
-        type: "Linked Mobile",
-        documents: "Linked Mobile Number",
+        type: "Shop / Land Proof",
+        documents:
+          "Current - Property Tax Receipt / Porcha / Rent Agreement + NOC",
       },
       {
-        type: "Current Mobile",
-        documents: "Current Mobile Number",
+        type: "Business Details",
+        documents: "Shop Name, Business Type & Contact Number",
+      },
+      {
+        type: "Mutetion Details",
+        documents: "Mutetion Certificate",
+      },
+    ],
+  },
+  {
+    keywords: [
+      "trade license renewal (municipal)",
+      "trade license renewal (panchayat)",
+    ],
+    title: "Trade License Renewal — Required Documents",
+    items: [
+      {
+        type: "Owner Identity",
+        documents: "Aadhaar Card, PAN Card & Passport Photo",
+      },
+      {
+        type: "Shop / Land Proof",
+        documents:
+          "Current - Property Tax Receipt / Porcha / Rent Agreement + NOC",
+      },
+      {
+        type: "Previous License",
+        documents: "Old Trade License Certificate Copy",
+      },
+      {
+        type: "Contact Details",
+        documents: "Registered Mobile Number",
+      },
+    ],
+  },
+  {
+    keywords: ["trade license cancellation"],
+    title: "Trade License Cancellation — Required Documents",
+    items: [
+      {
+        type: "Existing License",
+        documents: "Original / Copy of Current Trade License",
+      },
+      {
+        type: "Owner Identity",
+        documents: "Aadhaar Card & Registered Mobile Number",
+      },
+    ],
+  },
+  {
+    keywords: ["trade license data change / update"],
+    title: "Trade License Data Change / Update — Required Documents",
+    items: [
+      {
+        type: "Existing License",
+        documents: "Current Trade License Copy",
+      },
+      {
+        type: "Supporting Proof",
+        documents: "Aadhaar Card / Updated Rent Agreement / Tax Receipt",
+      },
+    ],
+  },
+
+  // ================= CERTIFICATE SERVICES (DEMO) =================
+  {
+    keywords: ["new birth certificate application"],
+    title: "New Birth Certificate Application — Required Documents",
+    items: [
+      {
+        type: "Hospital Proof",
+        documents: "Hospital / Nursing Home Discharge Summary",
+      },
+      {
+        type: "Parents' ID",
+        documents: "Mother's & Father's Aadhaar Card & Voter Card",
+      },
+      {
+        type: "Contact No",
+        documents: "Parents' Active Mobile Number",
+      },
+    ],
+  },
+  {
+    keywords: ["delayed birth certificate application"],
+    title: "Delayed Birth Certificate Application — Required Documents",
+    items: [
+      {
+        type: "Birth & Hospital Proof",
+        documents: "Hospital Discharge Certificate / School Admission Record",
+      },
+      {
+        type: "Legal Affidavit",
+        documents:
+          "First Class Magistrate Affidavit & Non-Availability Certificate",
+      },
+      {
+        type: "Parents' ID",
+        documents: "Mother's & Father's Aadhaar Card & Mobile Number",
+      },
+    ],
+  },
+  {
+    keywords: ["death certificate application"],
+    title: "Death Certificate Application — Required Documents",
+    items: [
+      {
+        type: "Medical / Cremation Proof",
+        documents:
+          "Hospital Death Summary / Doctor Certificate & Burning Ghat Receipt",
+      },
+      {
+        type: "Deceased & Applicant ID",
+        documents:
+          "Deceased's Aadhaar/Voter Card & Applicant's Aadhaar + Mobile No",
+      },
+    ],
+  },
+  {
+    keywords: ["delayed death certificate application"],
+    title: "Delayed Death Certificate Application — Required Documents",
+    items: [
+      {
+        type: "Death Proof",
+        documents: "Doctor Certificate / Cremation or Burial Receipt",
+      },
+      {
+        type: "Legal Affidavit",
+        documents: "Magistrate Affidavit & Non-Availability Certificate",
+      },
+      {
+        type: "ID Proofs",
+        documents: "Deceased's ID Proof & Applicant's Aadhaar + Mobile Number",
       },
     ],
   },

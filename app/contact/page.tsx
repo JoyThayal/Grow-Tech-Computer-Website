@@ -135,7 +135,7 @@ export default function ContactPage() {
                       Email Address
                     </div>
                     <div className="text-[11px] text-slate-400 font-mono break-all">
-                      growtechofficials4@gmail.com
+                      support@thegrowtech.in
                     </div>
                   </div>
                 </div>

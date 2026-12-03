@@ -73,7 +73,7 @@ export const cyberCategories: CyberCategory[] = [
     services: [
       { name: "Apply for New PAN Card", price: "₹200" },
       { name: "PAN Card Correction / Data Update", price: "₹200" },
-      { name: "PAN–Aadhaar Linking", price: "₹100" },
+      { name: "PAN–Aadhaar Linking", price: "₹1100" },
     ],
   },
   {
@@ -97,9 +97,9 @@ export const cyberCategories: CyberCategory[] = [
     tag: "RATION DESK",
     timing: "3-5 Days",
     services: [
-      { name: "Apply for New Ration Card", price: "₹100" },
+      { name: "Apply for New Ration Card", price: "₹75" },
       { name: "Ration Card Update / Correction", price: "₹30" },
-      { name: "Mobile Number Link / Delink", price: "₹50" },
+      { name: "Mobile Number Link / Delink", price: "₹30" },
     ],
   },
   {
@@ -117,7 +117,7 @@ export const cyberCategories: CyberCategory[] = [
   },
   {
     id: "trade_license",
-    title: "Trade License Services",
+    title: "License Services",
     desc: "Municipal & Panchayat area trade license applications, renewals, and updates.",
     icon: Stamp,
     tag: "TRADE DESK",

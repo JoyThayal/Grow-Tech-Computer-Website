@@ -278,7 +278,7 @@ export default function Footer() {
               <div className="flex items-center gap-2.5 min-w-0">
                 <Mail className="w-4 h-4 text-cyan-400 shrink-0" />
                 <span className="text-neutral-300 break-all text-[11px] sm:text-xs">
-                  growtechofficials.support@gmail.com
+                  support@thegrowtech.in
                 </span>
               </div>
             </div>
