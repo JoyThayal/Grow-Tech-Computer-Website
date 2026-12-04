@@ -10,11 +10,14 @@ export async function POST(req: Request) {
     const adminEmail =
       process.env.ADMIN_NOTIFICATION_EMAIL || "bookings@thegrowtech.in";
 
-    // 📩 সুন্দর ইমেইল টেমপ্লেট
+    // 📩 সুন্দর ইমেইল টেমপ্লেট (Computer Solutions ব্যাজ সহ)
     const emailHtml = `
       <div style="font-family: Arial, sans-serif; background-color: #0b1120; color: #ffffff; padding: 24px; border-radius: 12px; max-width: 600px; margin: auto;">
-        <h2 style="color: #38bdf8; margin-top: 0;">🚀 New Client Booking Alert!</h2>
-        <p style="color: #94a3b8; font-size: 14px;">Someone just submitted a service request on Grow Tech Computer Solutions website.</p>
+        <div style="display: inline-block; background: rgba(6, 182, 212, 0.15); border: 1px solid #06b6d4; color: #67e8f9; font-size: 11px; font-weight: bold; padding: 4px 10px; border-radius: 999px; letter-spacing: 0.5px; margin-bottom: 12px;">
+          💻 GROW TECH COMPUTER SOLUTIONS
+        </div>
+        <h2 style="color: #38bdf8; margin-top: 0;">🚀 New Computer / Cyber Booking Alert!</h2>
+        <p style="color: #94a3b8; font-size: 14px;">Someone just submitted a service request on <strong>computersolutions.thegrowtech.in</strong>.</p>
         
         <table style="width: 100%; border-collapse: collapse; margin-top: 16px; background: #1e293b; border-radius: 8px; overflow: hidden;">
           <tr>
@@ -27,7 +30,7 @@ export async function POST(req: Request) {
           </tr>
           <tr>
             <td style="padding: 10px 14px; color: #94a3b8; font-size: 13px; border-bottom: 1px solid #334155;">Requested Service</td>
-            <td style="padding: 10px 14px; color: #a855f7; font-weight: bold; font-size: 13px; border-bottom: 1px solid #334155;">${data.service ? String(data.service).toUpperCase() : "GENERAL"}</td>
+            <td style="padding: 10px 14px; color: #22d3ee; font-weight: bold; font-size: 13px; border-bottom: 1px solid #334155;">${data.service ? String(data.service).toUpperCase() : "GENERAL"}</td>
           </tr>
           <tr>
             <td style="padding: 10px 14px; color: #94a3b8; font-size: 13px; border-bottom: 1px solid #334155;">Issue / Task</td>
@@ -55,7 +58,7 @@ export async function POST(req: Request) {
         </table>
 
         <div style="margin-top: 20px; padding: 12px; background: rgba(56, 189, 248, 0.1); border-left: 4px solid #38bdf8; font-size: 12px; color: #cbd5e1;">
-          ⚡ <strong>Grow Tech Team:</strong> Call or WhatsApp the client promptly to confirm the booking.
+          ⚡ <strong>Grow Tech Computer Team:</strong> Call or WhatsApp the client promptly to confirm the booking.
         </div>
       </div>
     `;
@@ -63,9 +66,9 @@ export async function POST(req: Request) {
     // 🚀 Resend দিয়ে ইমেইল পাঠানো
     if (process.env.RESEND_API_KEY) {
       const { error } = await resend.emails.send({
-        from: "Grow Tech Bookings <noreply@thegrowtech.in>",
+        from: "Grow Tech Computer <noreply@thegrowtech.in>",
         to: [adminEmail],
-        subject: `🚨 New Booking: ${data.name || "Client"} (${data.service || "Service"})`,
+        subject: `💻 [Computer Solutions] New Booking: ${data.name || "Client"} (${data.service || "Service"})`,
         html: emailHtml,
       });
 
