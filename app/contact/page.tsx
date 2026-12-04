@@ -10,11 +10,28 @@ import {
   Printer,
   ExternalLink,
 } from "lucide-react";
+import type { Metadata } from "next";
 
-export const metadata = {
-  title: "Contact Us | Grow Tech Computer",
+export const metadata: Metadata = {
+  title:
+    "Contact Us | Grow Tech Computer Solutions in Madhyamgram, Kolkata - 700132",
   description:
-    "Get in touch with Grow Tech for computer repair, hardware diagnostics, and cyber cafe services in Madhyamgram.",
+    "Visit Grow Tech Computer Solutions at Netaji Nagar, Katakhal, Madhyamgram, Kolkata - 700132 or call/WhatsApp +91 8902709631 for laptop repair, hardware diagnostics, and cyber cafe services (Open 10 AM – 10 PM).",
+  keywords: [
+    "Grow Tech Computer Solutions contact number",
+    "computer shop address Katakhal Madhyamgram",
+    "laptop repair phone number Madhyamgram Kolkata 700132",
+    "cyber cafe near Netaji Nagar Madhyamgram",
+  ],
+  alternates: {
+    canonical: "/contact",
+  },
+  openGraph: {
+    title: "Contact Grow Tech Computer Solutions | Madhyamgram, Kolkata",
+    description:
+      "Call or WhatsApp +91 8902709631 or visit our store at Netaji Nagar, Katakhal, Madhyamgram, Kolkata - 700132 (Mon–Sun: 10 AM – 10 PM).",
+    url: "https://computersolutions.thegrowtech.in/contact",
+  },
 };
 
 export default function ContactPage() {

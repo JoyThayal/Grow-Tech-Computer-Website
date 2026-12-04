@@ -32,7 +32,7 @@ export default function CyberCafePage() {
         <div className="space-y-4 max-w-3xl">
           <div>
             <span className="inline-block px-3.5 py-1 rounded-full text-[10px] md:text-[11px] font-mono tracking-wider text-cyan-700 shadow-[inset_2px_2px_5px_#c8d0d8,inset_-2px_-2px_5px_#ffffff]">
-              CYBER CAFE & DIGITAL DESK · BARRACKPORE
+              CYBER CAFE & DIGITAL DESK · MADHYAMGRAM, KOLKATA
             </span>
           </div>
 

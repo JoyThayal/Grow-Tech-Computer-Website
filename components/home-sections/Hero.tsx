@@ -41,16 +41,16 @@ export default function HeroSection() {
         {/* ================= বাঁ দিকের টেক্সট (মোবাইলে উপরে) ================= */}
         <div className="flex flex-col items-center lg:items-start text-center lg:text-left gap-4 lg:gap-5 w-full lg:w-[40%] text-white z-10">
           <span className="text-xs sm:text-sm font-semibold tracking-wider text-cyan-200 uppercase">
-            Trusted Tech Partner
+            Trusted Tech Partner · Madhyamgram, Kolkata
           </span>
           <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black text-white uppercase leading-tight">
             Fast Laptop Repair & <br className="hidden sm:inline" /> Smart Cyber
             Solutions
           </h1>
           <p className="garet text-xs sm:text-sm text-cyan-100/80 w-full sm:w-[90%] lg:w-[80%] leading-relaxed">
-            From advanced hardware repairs to quick online forms, printing, and
-            digital services—get everything done under one roof with expert
-            care.
+            From advanced laptop & PC hardware repairs to quick online forms,
+            printing, and digital services in Netaji Nagar, Katakhal,
+            Madhyamgram—get everything done under one roof with expert care.
           </p>
 
           {/* 🎯 Single Clean Button → Direct /book */}
@@ -70,7 +70,8 @@ export default function HeroSection() {
           {/* পেছনের বড় টেক্সট */}
           <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none z-0 overflow-visible">
             <AnimatePresence>
-              <motion.h1
+              <motion.span
+                aria-hidden="true"
                 key={heroItems[active].id}
                 initial={{ opacity: 0, y: 40, scale: 0.95 }}
                 animate={{ opacity: 0.2, y: 0, scale: 1 }}
@@ -79,7 +80,7 @@ export default function HeroSection() {
                 className="absolute text-5xl sm:text-7xl md:text-8xl lg:text-[10rem] xl:text-[12rem] font-black text-white uppercase tracking-widest whitespace-nowrap leading-normal py-4"
               >
                 {heroItems[active].bigText}
-              </motion.h1>
+              </motion.span>
             </AnimatePresence>
           </div>
 

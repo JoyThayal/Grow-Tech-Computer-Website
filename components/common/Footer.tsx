@@ -21,12 +21,12 @@ import {
 } from "react-icons/fa6";
 
 const services = [
-  "SSD & RAM Upgrade",
-  "Motherboard Diagnostics",
-  "Thermal Paste & Service",
-  "OS & Software Setup",
-  "Online Portal & Cards",
-  "Color Print & Photocopy",
+  { label: "SSD & RAM Upgrade", href: "/repair" },
+  { label: "Motherboard Diagnostics", href: "/repair" },
+  { label: "Thermal Paste & Service", href: "/repair" },
+  { label: "OS & Software Setup", href: "/repair" },
+  { label: "Online Portal & Cards", href: "/cyber-cafe" },
+  { label: "Color Print & Photocopy", href: "/cyber-cafe" },
 ];
 
 const companyLinks = [
@@ -71,7 +71,7 @@ export default function Footer() {
   const siteUrl = useSyncExternalStore(
     emptySubscribe,
     () => window.location.origin,
-    () => "https://growtech-computer.vercel.app",
+    () => "https://computersolutions.thegrowtech.in",
   );
 
   // 📤 QR ছবির ক্যাপশনে লেখা ও লিংকসহ WhatsApp-এ শেয়ার করার ফাংশন
@@ -79,7 +79,7 @@ export default function Footer() {
     const shareTitle = "Grow Tech Computer Solutions";
     const shareText = `🖥️ *Grow Tech Computer Solutions*\nSales, Repairing & Cyber Cafe in Madhyamgram, Kolkata.\n\n🔗 Visit Website: ${siteUrl}`;
 
-    // পিসির Windows Share মেনু টেক্সট কেটে দিলেও ব্যাকগ্রাউন্ডে ক্যাপশনটা কপি হয়ে থাকবে
+    // পিসির Windows Share মেনু টেক্সট কেটে দিলেও ব্যাকগ্রাউন্ডে ক্যাপশনটা কপি হয়ে থাকবে
     if (typeof navigator !== "undefined" && navigator.clipboard) {
       navigator.clipboard.writeText(shareText).catch(() => {});
     }
@@ -190,7 +190,7 @@ export default function Footer() {
             {/* Grow Tech Digital Solutions ক্রস-লিংক */}
             <div>
               <a
-                href="https://grow-tech.vercel.app/"
+                href="https://digitalsolutions.thegrowtech.in"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="group inline-flex items-center gap-1.5 text-xs font-medium text-cyan-400 hover:text-cyan-300 bg-cyan-500/10 hover:bg-cyan-500/15 border border-cyan-500/25 px-3 py-1.5 rounded-lg transition-all"
@@ -223,16 +223,18 @@ export default function Footer() {
 
           {/* ২. সার্ভিসেস */}
           <div className="lg:col-span-2 space-y-3 min-w-0">
-            <h4 className="text-xs sm:text-sm font-semibold uppercase text-white tracking-wider">
+            <h3 className="text-xs sm:text-sm font-semibold uppercase text-white tracking-wider">
               Services
-            </h4>
+            </h3>
             <ul className="space-y-2 text-xs sm:text-sm">
               {services.map((item, idx) => (
-                <li
-                  key={idx}
-                  className="hover:text-cyan-400 transition-colors cursor-pointer truncate"
-                >
-                  {item}
+                <li key={idx}>
+                  <Link
+                    href={item.href}
+                    className="hover:text-cyan-400 transition-colors block truncate"
+                  >
+                    {item.label}
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -240,9 +242,9 @@ export default function Footer() {
 
           {/* ৩. কোম্পানি লিংক */}
           <div className="lg:col-span-2 space-y-3 min-w-0">
-            <h4 className="text-xs sm:text-sm font-semibold uppercase text-white tracking-wider">
+            <h3 className="text-xs sm:text-sm font-semibold uppercase text-white tracking-wider">
               Company
-            </h4>
+            </h3>
             <ul className="space-y-2 text-xs sm:text-sm">
               {companyLinks.map((item, idx) => (
                 <li key={idx}>
@@ -259,9 +261,9 @@ export default function Footer() {
 
           {/* ৪. ঠিকানা ও QR কোড শেয়ার কার্ড */}
           <div className="sm:col-span-2 lg:col-span-4 space-y-4 min-w-0">
-            <h4 className="text-xs sm:text-sm font-semibold uppercase text-white tracking-wider">
+            <h3 className="text-xs sm:text-sm font-semibold uppercase text-white tracking-wider">
               Shop Address & Share
-            </h4>
+            </h3>
             <div className="space-y-2 text-xs sm:text-sm">
               <div className="flex items-start gap-2.5">
                 <MapPin className="w-4 h-4 text-cyan-400 shrink-0 mt-0.5" />
@@ -349,21 +351,27 @@ export default function Footer() {
 
           <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-6 text-[11px] sm:text-xs">
             <Link
-              href="/privacy"
+              href="/repair"
               className="hover:text-cyan-400 transition-colors"
             >
-              Privacy Policy
+              Repair Rates
             </Link>
             <Link
-              href="/terms"
+              href="/cyber-cafe"
               className="hover:text-cyan-400 transition-colors"
             >
-              Terms of Service
+              Cyber Services
+            </Link>
+            <Link
+              href="/contact"
+              className="hover:text-cyan-400 transition-colors"
+            >
+              Contact Us
             </Link>
             <span className="text-neutral-500">
               © {new Date().getFullYear()}{" "}
               <a
-                href="https://grow-tech.vercel.app/"
+                href="https://digitalsolutions.thegrowtech.in"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-neutral-300 hover:text-cyan-400 font-medium underline-offset-4 hover:underline transition-colors"
