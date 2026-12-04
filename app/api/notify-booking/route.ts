@@ -8,13 +8,13 @@ export async function POST(req: Request) {
     const data = await req.json();
 
     const adminEmail =
-      process.env.ADMIN_NOTIFICATION_EMAIL || "growtechofficials4@gmail.com";
+      process.env.ADMIN_NOTIFICATION_EMAIL || "bookings@thegrowtech.in";
 
     // 📩 সুন্দর ইমেইল টেমপ্লেট
     const emailHtml = `
       <div style="font-family: Arial, sans-serif; background-color: #0b1120; color: #ffffff; padding: 24px; border-radius: 12px; max-width: 600px; margin: auto;">
         <h2 style="color: #38bdf8; margin-top: 0;">🚀 New Client Booking Alert!</h2>
-        <p style="color: #94a3b8; font-size: 14px;">Someone just submitted a service request on Grow Tech website.</p>
+        <p style="color: #94a3b8; font-size: 14px;">Someone just submitted a service request on Grow Tech Computer Solutions website.</p>
         
         <table style="width: 100%; border-collapse: collapse; margin-top: 16px; background: #1e293b; border-radius: 8px; overflow: hidden;">
           <tr>
@@ -60,10 +60,10 @@ export async function POST(req: Request) {
       </div>
     `;
 
-    // 🚀 Resend দিয়ে ইমেইল পাঠানো
+    // 🚀 Resend দিয়ে ইমেইল পাঠানো
     if (process.env.RESEND_API_KEY) {
       const { error } = await resend.emails.send({
-        from: "Grow Tech <onboarding@resend.dev>",
+        from: "Grow Tech Bookings <noreply@thegrowtech.in>",
         to: [adminEmail],
         subject: `🚨 New Booking: ${data.name || "Client"} (${data.service || "Service"})`,
         html: emailHtml,
