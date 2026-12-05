@@ -30,7 +30,7 @@
     ".next/dev/types/**/*.ts",
     "**/*.mts",
     "components/ui/SpotlightCard.jsx",
-    "components/common/SmoothScroll.jsx",
+    "components/common/SmoothScroll.tsx",
     "components/home-sections/HowItWorks.tsx",
     "app/book/page.jsx"
   ],

@@ -10,7 +10,7 @@ export async function POST(req: Request) {
     const adminEmail =
       process.env.ADMIN_NOTIFICATION_EMAIL || "bookings@thegrowtech.in";
 
-    // 📩 সুন্দর ইমেইল টেমপ্লেট (Computer Solutions ব্যাজ সহ)
+    // 📩 ১. তোমাদের (Admin) জন্য ইমেইল টেমপ্লেট (Computer Solutions ব্যাজ সহ)
     const emailHtml = `
       <div style="font-family: Arial, sans-serif; background-color: #0b1120; color: #ffffff; padding: 24px; border-radius: 12px; max-width: 600px; margin: auto;">
         <div style="display: inline-block; background: rgba(6, 182, 212, 0.15); border: 1px solid #06b6d4; color: #67e8f9; font-size: 11px; font-weight: bold; padding: 4px 10px; border-radius: 999px; letter-spacing: 0.5px; margin-bottom: 12px;">
@@ -27,6 +27,10 @@ export async function POST(req: Request) {
           <tr>
             <td style="padding: 10px 14px; color: #94a3b8; font-size: 13px; border-bottom: 1px solid #334155;">Phone / WhatsApp</td>
             <td style="padding: 10px 14px; color: #38bdf8; font-weight: bold; font-size: 13px; border-bottom: 1px solid #334155;">${data.phone || "N/A"}</td>
+          </tr>
+          <tr>
+            <td style="padding: 10px 14px; color: #94a3b8; font-size: 13px; border-bottom: 1px solid #334155;">Email</td>
+            <td style="padding: 10px 14px; color: #ffffff; font-size: 13px; border-bottom: 1px solid #334155;">${data.email || "N/A"}</td>
           </tr>
           <tr>
             <td style="padding: 10px 14px; color: #94a3b8; font-size: 13px; border-bottom: 1px solid #334155;">Requested Service</td>
@@ -58,22 +62,62 @@ export async function POST(req: Request) {
         </table>
 
         <div style="margin-top: 20px; padding: 12px; background: rgba(56, 189, 248, 0.1); border-left: 4px solid #38bdf8; font-size: 12px; color: #cbd5e1;">
-          ⚡ <strong>Grow Tech Computer Team:</strong> Call or WhatsApp the client promptly to confirm the booking.
+          ⚡ <strong>Grow Tech Computer Team:</strong> Reply directly to this email or call/WhatsApp the client promptly to confirm the booking.
         </div>
+      </div>
+    `;
+
+    // 📩 ২. কাস্টমারের (Client) জন্য অটো-কনফার্মেশন টেমপ্লেট
+    const clientEmailHtml = `
+      <div style="font-family: Arial, sans-serif; background-color: #0b1120; color: #ffffff; padding: 24px; border-radius: 12px; max-width: 600px; margin: auto;">
+        <h2 style="color: #38bdf8; margin-top: 0;">✅ Service Booking Confirmed!</h2>
+        <p style="color: #e2e8f0; font-size: 14px;">Hi <strong>${data.name || "there"}</strong>,</p>
+        <p style="color: #94a3b8; font-size: 14px; line-height: 1.6;">
+          Thank you for choosing <strong>Grow Tech Computer Solutions</strong>! We have received your booking for <strong>${data.packageName || data.service || "Computer / Cyber Service"}</strong>. Our team will get in touch with you shortly.
+        </p>
+
+        <div style="margin-top: 20px; padding: 14px; background: #1e293b; border-radius: 8px; border-left: 4px solid #06b6d4; font-size: 13px; color: #cbd5e1;">
+          💬 <strong>Need to share documents or additional details?</strong><br/>
+          Simply <strong>reply directly to this email</strong> and we will receive it right away!
+        </div>
+
+        <p style="color: #64748b; font-size: 12px; margin-top: 24px;">
+          Warm regards,<br/>
+          <strong style="color: #ffffff;">Grow Tech Computer Solutions</strong> · Madhyamgram, Kolkata<br/>
+          <a href="https://computersolutions.thegrowtech.in" style="color: #38bdf8; text-decoration: none;">computersolutions.thegrowtech.in</a>
+        </p>
       </div>
     `;
 
     // 🚀 Resend দিয়ে ইমেইল পাঠানো
     if (process.env.RESEND_API_KEY) {
-      const { error } = await resend.emails.send({
-        from: "Grow Tech Computer <noreply@thegrowtech.in>",
-        to: [adminEmail],
-        subject: `💻 [Computer Solutions] New Booking: ${data.name || "Client"} (${data.service || "Service"})`,
-        html: emailHtml,
-      });
+      const emailTasks = [
+        // ১) তোমাদের ইনবক্সে নোটিফিকেশন (Reply চাপলে কাস্টমারকে যাবে)
+        resend.emails.send({
+          from: "Grow Tech Computer <noreply@thegrowtech.in>",
+          to: [adminEmail],
+          ...(data.email ? { replyTo: data.email } : {}),
+          subject: `💻 [Computer Solutions] New Booking: ${data.name || "Client"} (${data.service || "Service"})`,
+          html: emailHtml,
+        }),
+      ];
 
-      if (error) {
-        console.error("Resend Email Error:", error);
+      // ২) কাস্টমার ইমেইল দিলে তার কাছে কনফার্মেশন মেইল (কাস্টমার Reply চাপলে bookings@thegrowtech.in-এ আসবে)
+      if (data.email) {
+        emailTasks.push(
+          resend.emails.send({
+            from: "Grow Tech Computer <bookings@thegrowtech.in>",
+            to: [data.email],
+            replyTo: "bookings@thegrowtech.in",
+            subject: `✅ Booking Confirmation — Grow Tech Computer Solutions`,
+            html: clientEmailHtml,
+          }),
+        );
+      }
+
+      const results = await Promise.allSettled(emailTasks);
+      if (results[0].status === "rejected" || results[0].value.error) {
+        console.error("Resend Admin Email Error:", results[0]);
         return NextResponse.json(
           { error: "Failed to send email notification" },
           { status: 500 },

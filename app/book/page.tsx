@@ -13,6 +13,7 @@ import BookingSuccessModal from "@/app/book/BookingSuccessModal";
 function BookingCanvas() {
   const params = useSearchParams();
   const { getCoordinates, detecting } = useGeolocation();
+  const [emailOpened, setEmailOpened] = useState(false);
 
   const [submittingMode, setSubmittingMode] = useState<
     "whatsapp" | "email" | null
@@ -54,7 +55,7 @@ function BookingCanvas() {
       : "bg-gradient-to-r from-[#cb784a] to-[#d9885b] hover:from-[#b5673d] hover:to-[#cb784a] shadow-[#cb784a]/20",
   };
 
-  // 📅 ডাইনামিক আজকের তারিখ ও ২ দিন পরের সম্ভাব্য সময়
+  // 📅 ডাইনামিক আজকের তারিখ ও ২ দিন পরের সম্ভাব্য সময়
   const today = new Date();
   const assignedDay = today.toLocaleDateString("en-IN", {
     day: "2-digit",
@@ -72,7 +73,7 @@ function BookingCanvas() {
       ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(location.trim())}`
       : null;
 
-  // Live GPS দিয়ে লোকেশন ফেচ করার ফাংশন
+  // Live GPS দিয়ে লোকেশন ফেচ করার ফাংশন
   const handleDetectLocation = () => {
     setLocationError(null);
     getCoordinates(
@@ -87,7 +88,7 @@ function BookingCanvas() {
   };
 
   // কমন বুকিং প্রসেস ফাংশন (WhatsApp এবং Email দুই মোডের জন্যই কাজ করবে)
-  const processBooking = async (mode: "whatsapp" | "email") => {
+  const processBooking = (mode: "whatsapp" | "email") => {
     setPhoneError(null);
 
     if (!name.trim()) {
@@ -105,61 +106,70 @@ function BookingCanvas() {
 
     setSubmittingMode(mode);
 
-    try {
-      const serviceTitle = `${isCyberCafe ? "Cyber Cafe" : "Hardware Repair"} - ${service || "Direct Counter"}`;
-      const taskTitle = issue || "General Service";
-      const finalPrice = exactPrice
-        ? decodeURIComponent(exactPrice)
-        : "₹100 (Counter Pay)";
+    const serviceTitle = `${isCyberCafe ? "Cyber Cafe" : "Hardware Repair"} - ${service || "Direct Counter"}`;
+    const taskTitle = issue || "General Service";
+    const finalPrice = exactPrice
+      ? decodeURIComponent(exactPrice)
+      : "₹100 (Counter Pay)";
 
-      // ১. ব্যাকএন্ড API-এ ইমেইল নোটিফিকেশন পাঠানো
-      const apiResponse = await fetch("/api/notify-booking", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: name.trim(),
-          phone: phone.trim(),
-          location: location.trim(),
-          mapsLink: liveMapsLink,
-          message: message.trim(),
-          service: serviceTitle,
-          packageName: taskTitle,
-          price: finalPrice,
-          assignedDay,
-          assignedSlot,
-          bookingMode: mode,
-        }),
-      });
+    // ১. WhatsApp লিংক তৈরি রাখা
+    const whatsappNumber = "918902709631";
+    const waText = `Hello *Grow Tech*! I want to book a service:\n\n• *Name:* ${name.trim()}\n• *Phone:* ${phone.trim()}\n• *Service:* ${serviceTitle}\n• *Issue/Task:* ${taskTitle}\n• *Est. Price:* ${finalPrice}${location.trim() ? `\n• *Location:* ${location.trim()}` : ""}${liveMapsLink && coords ? `\n• *GPS Pin:* ${liveMapsLink}` : ""}${message.trim() ? `\n• *Note:* ${message.trim()}` : ""}`;
 
-      if (!apiResponse.ok && mode === "email") {
-        throw new Error("Failed to send booking email. Please try again.");
-      }
+    const generatedUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(waText)}`;
+    setWaLink(generatedUrl);
 
-      // ২. WhatsApp লিংক সবসময় তৈরি রাখা (Success Modal-এও কাজে লাগবে)
-      const whatsappNumber = "918902709631";
-      const waText = `Hello *Grow Tech*! I want to book a service:\n\n• *Name:* ${name.trim()}\n• *Phone:* ${phone.trim()}\n• *Service:* ${serviceTitle}\n• *Issue/Task:* ${taskTitle}\n• *Est. Price:* ${finalPrice}${location.trim() ? `\n• *Location:* ${location.trim()}` : ""}${liveMapsLink && coords ? `\n• *GPS Pin:* ${liveMapsLink}` : ""}${message.trim() ? `\n• *Note:* ${message.trim()}` : ""}`;
-
-      const generatedUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(waText)}`;
-      setWaLink(generatedUrl);
-
-      // ৩. ইউজার যদি WhatsApp বাটনে ক্লিক করে থাকে তবেই WhatsApp ওপেন করবে
-      if (mode === "whatsapp") {
-        const popup = window.open(generatedUrl, "_blank");
-        if (!popup || popup.closed || typeof popup.closed === "undefined") {
-          setWaBlocked(true);
-        } else {
-          setWaBlocked(false);
-        }
+    // ২. মোড অনুযায়ী WhatsApp অথবা Email অ্যাপ ওপেন করা
+    if (mode === "whatsapp") {
+      setEmailOpened(false);
+      const popup = window.open(generatedUrl, "_blank");
+      if (!popup || popup.closed || typeof popup.closed === "undefined") {
+        setWaBlocked(true);
       } else {
         setWaBlocked(false);
       }
 
-      // ৪. কনফার্মেশন মডাল দেখানো
       setShowSuccessModal(true);
-    } catch (err: unknown) {
-      const errorMessage = err instanceof Error ? err.message : String(err);
-      alert("Error: " + errorMessage);
-    } finally {
+      setSubmittingMode(null);
+      return;
+    }
+
+    if (mode === "email") {
+      setWaBlocked(false);
+
+      const emailSubject = `💻 [Computer Solutions] New Booking: ${name.trim()} (${serviceTitle})`;
+      const emailBodyLines = [
+        `Hello Grow Tech Computer Solutions,`,
+        ``,
+        `I would like to book a service. Here are my details:`,
+        `• Name: ${name.trim()}`,
+        `• Phone / WhatsApp: ${phone.trim()}`,
+        `• Service: ${serviceTitle}`,
+        `• Issue / Task: ${taskTitle}`,
+        `• Est. Price: ${finalPrice}`,
+        `• Preferred Slot: ${assignedDay} (${assignedSlot})`,
+        location.trim() ? `• Location: ${location.trim()}` : null,
+        liveMapsLink && coords ? `• GPS Pin: ${liveMapsLink}` : null,
+        message.trim() ? `• Note: ${message.trim()}` : null,
+        ``,
+        `Please confirm my booking.`,
+      ].filter((line) => line !== null);
+
+      const encodedSubject = encodeURIComponent(emailSubject);
+      const encodedBody = encodeURIComponent(emailBodyLines.join("\n"));
+
+      // 📱 মোবাইল হলে ফোনের Email/Gmail অ্যাপ খুলবে, আর 💻 পিসি হলে সরাসরি Gmail Web খুলবে
+      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+      if (isMobile) {
+        window.location.href = `mailto:bookings@thegrowtech.in?subject=${encodedSubject}&body=${encodedBody}`;
+      } else {
+        const gmailWebUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=bookings@thegrowtech.in&su=${encodedSubject}&body=${encodedBody}`;
+        window.open(gmailWebUrl, "_blank", "noopener,noreferrer");
+      }
+
+      // ✅ Email মোডে ইনলাইন নোটিফিকেশন ব্যানার দেখানো হলো
+      setEmailOpened(true);
       setSubmittingMode(null);
     }
   };
@@ -268,6 +278,34 @@ function BookingCanvas() {
             submittingMode={submittingMode}
             theme={theme}
           />
+          {emailOpened && (
+            <div className="mt-5 p-4 rounded-2xl bg-cyan-50/90 border border-cyan-200/80 text-xs text-slate-700 flex items-start justify-between gap-3 animate-in fade-in duration-300">
+              <div className="flex items-start gap-3">
+                <span className="text-base leading-none mt-0.5">📩</span>
+                <div className="space-y-1">
+                  <p className="font-semibold text-slate-900">
+                    Email compose window opened!
+                  </p>
+                  <p className="text-slate-600 leading-relaxed">
+                    Once you press <strong>Send</strong> in Gmail or your Email
+                    app, your booking will reach{" "}
+                    <span className="font-mono text-cyan-700">
+                      bookings@thegrowtech.in
+                    </span>
+                    . We will reply shortly!
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setEmailOpened(false)}
+                className="text-slate-400 hover:text-slate-700 font-bold px-1.5 py-0.5 rounded-lg cursor-pointer"
+                aria-label="Dismiss notice"
+              >
+                ✕
+              </button>
+            </div>
+          )}
         </div>
       </main>
 

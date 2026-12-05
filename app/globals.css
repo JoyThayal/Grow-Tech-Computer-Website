@@ -34,10 +34,6 @@ html.lenis body {
   scroll-behavior: auto !important;
 }
 
-html {
-  scroll-behavior: smooth;
-}
-
 @font-face {
   font-family: "Druk";
   src: url("/fonts/675222a61256656a29fff2dc_DrukText-Heavy-Web.woff2")
