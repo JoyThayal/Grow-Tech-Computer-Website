@@ -7,6 +7,8 @@ import SmoothScroll from "@/components/common/SmoothScroll";
 import ScrollToTop from "@/components/common/ScrollToTop";
 import Script from "next/script";
 import { GoogleAnalytics } from "@next/third-parties/google";
+import { Suspense } from "react";
+import AnalyticsTracker from "@/components/AnalyticsTracker";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -155,6 +157,11 @@ export default function RootLayout({
 
         {/* 📊 Google Analytics 4 */}
         <GoogleAnalytics gaId="G-MF5LLST89L" />
+
+        {/* 🚀 Grow Tech Custom Analytics */}
+        <Suspense fallback={null}>
+          <AnalyticsTracker site="computer-solutions" />
+        </Suspense>
       </body>
     </html>
   );
