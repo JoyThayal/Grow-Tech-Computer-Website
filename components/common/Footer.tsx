@@ -358,24 +358,24 @@ export default function Footer() {
               </span>
             </div>
 
-            <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-6 text-[11px] sm:text-xs">
-              <Link
-                href="/repair"
-                className="hover:text-cyan-400 transition-colors"
-              >
-                Repair Rates
-              </Link>
-              <Link
-                href="/cyber-cafe"
-                className="hover:text-cyan-400 transition-colors"
-              >
-                Cyber Services
-              </Link>
+            <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-5 text-[11px] sm:text-xs">
               <Link
                 href="/contact"
                 className="hover:text-cyan-400 transition-colors"
               >
                 Contact Us
+              </Link>
+              <Link
+                href="/privacy-policy"
+                className="hover:text-cyan-400 transition-colors"
+              >
+                Privacy Policy
+              </Link>
+              <Link
+                href="/terms"
+                className="hover:text-cyan-400 transition-colors"
+              >
+                Terms &amp; Conditions
               </Link>
               <span className="text-neutral-500">
                 © {new Date().getFullYear()}{" "}
