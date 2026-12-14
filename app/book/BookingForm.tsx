@@ -250,7 +250,6 @@ export default function BookingForm({
                 setAgreed(e.target.checked);
                 if (e.target.checked) setTermsError(false);
               }}
-              required
               className="mt-0.5 w-4 h-4 rounded border-slate-300 text-cyan-600 focus:ring-cyan-500 cursor-pointer shrink-0 accent-slate-900"
             />
             <span className="text-xs text-slate-600 leading-relaxed">
