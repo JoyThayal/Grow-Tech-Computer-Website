@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import {
   User,
   Phone,
@@ -70,20 +71,38 @@ export default function BookingForm({
   submittingMode,
   theme,
 }: BookingFormProps) {
+  const [agreed, setAgreed] = useState(false);
+  const [termsError, setTermsError] = useState(false);
+
   const isBusy = submittingMode !== null;
+
+  const handleFormSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!agreed) {
+      setTermsError(true);
+      return;
+    }
+    setTermsError(false);
+    onSubmit(e);
+  };
 
   const handleEmailClick = (e: React.MouseEvent<HTMLButtonElement>) => {
     const form = e.currentTarget.form;
     if (form && !form.reportValidity()) {
       return;
     }
+    if (!agreed) {
+      setTermsError(true);
+      return;
+    }
+    setTermsError(false);
     if (onEmailSubmit) {
       onEmailSubmit();
     }
   };
 
   return (
-    <form onSubmit={onSubmit} className="space-y-6">
+    <form onSubmit={handleFormSubmit} className="space-y-6">
       <div className="space-y-5">
         <div className="flex items-center justify-between border-b border-slate-100 pb-3">
           <span className="text-xs font-mono uppercase tracking-wider text-slate-500">
@@ -214,16 +233,66 @@ export default function BookingForm({
             className="w-full bg-slate-50/70 border border-slate-200/90 rounded-xl px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-all resize-none focus:bg-white focus:border-slate-400 focus:ring-4 focus:ring-slate-900/5"
           />
         </div>
+
+        {/* ✅ Terms & Conditions + Privacy Policy Checkbox */}
+        <div
+          className={`p-3.5 rounded-xl border transition-colors ${
+            termsError
+              ? "bg-rose-50/70 border-rose-300"
+              : "bg-slate-50/70 border-slate-200/80"
+          }`}
+        >
+          <label className="flex items-start gap-2.5 cursor-pointer select-none">
+            <input
+              type="checkbox"
+              checked={agreed}
+              onChange={(e) => {
+                setAgreed(e.target.checked);
+                if (e.target.checked) setTermsError(false);
+              }}
+              required
+              className="mt-0.5 w-4 h-4 rounded border-slate-300 text-cyan-600 focus:ring-cyan-500 cursor-pointer shrink-0 accent-slate-900"
+            />
+            <span className="text-xs text-slate-600 leading-relaxed">
+              I agree to the{" "}
+              <a
+                href="/terms"
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`font-semibold ${theme.text} hover:underline underline-offset-2`}
+              >
+                Terms &amp; Conditions
+              </a>{" "}
+              and{" "}
+              <a
+                href="/privacy-policy"
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`font-semibold ${theme.text} hover:underline underline-offset-2`}
+              >
+                Privacy Policy
+              </a>{" "}
+              of Grow Tech Computer Solutions. *
+            </span>
+          </label>
+
+          {termsError && (
+            <p className="text-[11px] text-rose-600 font-medium mt-1.5 pl-6">
+              Please tick the box to accept Terms &amp; Conditions and Privacy
+              Policy before booking.
+            </p>
+          )}
+        </div>
       </div>
 
-      {/* Dual Submit Buttons: শুধুমাত্র ক্লিক করা বাটনটিই ঘুরবে */}
-      <div className="pt-2 space-y-2.5">
+      {/* Dual Submit Buttons: প্রফেশনাল UX (সবসময় ক্লিকেবল, টিক না দিলে ইনলাইন এরর দেখাবে) */}
+      <div className="pt-1 space-y-2.5">
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
           {/* ১. WhatsApp বাটন */}
           <button
             type="submit"
             disabled={isBusy}
-            className="group flex-1 sm:flex-initial sm:min-w-60 flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl bg-linear-to-r from-[#25D366] to-[#1ebe5d] hover:from-[#20bd5a] hover:to-[#18a850] text-white font-semibold text-sm transition-all duration-300 shadow-lg shadow-[#25D366]/25 active:scale-[0.99] cursor-pointer disabled:opacity-60"
+            className="group flex-1 sm:flex-initial sm:min-w-60 flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl bg-linear-to-r from-[#25D366] to-[#1ebe5d] hover:from-[#20bd5a] hover:to-[#18a850] text-white font-semibold text-sm transition-all duration-300 shadow-lg shadow-[#25D366]/25 active:scale-[0.99] cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
           >
             {submittingMode === "whatsapp" ? (
               <>
@@ -244,7 +313,7 @@ export default function BookingForm({
             type="button"
             onClick={handleEmailClick}
             disabled={isBusy}
-            className="group flex-1 sm:flex-initial sm:min-w-52 flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm transition-all duration-300 shadow-lg shadow-slate-900/15 active:scale-[0.99] cursor-pointer disabled:opacity-60"
+            className="group flex-1 sm:flex-initial sm:min-w-52 flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm transition-all duration-300 shadow-lg shadow-slate-900/15 active:scale-[0.99] cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
           >
             {submittingMode === "email" ? (
               <>
