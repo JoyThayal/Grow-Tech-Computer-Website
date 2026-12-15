@@ -30,18 +30,24 @@ const homeSections = [
   { name: "Reviews", href: "/#testimonials" },
 ];
 
+// ❄️ পিল ন্যাভবারের ভেতরের সূক্ষ্ম তুষারকণা
+const PILL_SNOW = [
+  { id: 1, left: "12%", size: 2.5, duration: 4.5, delay: 0.2, drift: 6 },
+  { id: 2, left: "32%", size: 3, duration: 5.2, delay: 1.1, drift: -7 },
+  { id: 3, left: "54%", size: 2.5, duration: 4.8, delay: 1.9, drift: 5 },
+  { id: 4, left: "74%", size: 3, duration: 5.5, delay: 0.6, drift: -6 },
+  { id: 5, left: "89%", size: 2.5, duration: 4.3, delay: 1.4, drift: 5 },
+];
+
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const [dropdown, setDropdown] = useState<string | null>(null);
 
-  // 🎯 HeroSection-এর "Get a Quote" বাটন থেকে সিগন্যাল পেলে মেনু খুলবে
   useEffect(() => {
     const handleOpenServices = () => {
       if (window.innerWidth < 768) {
-        // মোবাইলে ৩-লাইনের হ্যামবার্গার মেনু খুলবে
         setIsOpen(true);
       } else {
-        // ডেস্কটপে Services ড্রপডাউন খুলবে
         setDropdown("services");
       }
     };
@@ -53,12 +59,48 @@ export default function Navbar() {
 
   return (
     <header className="w-full fixed top-0 left-0 z-50 px-2.5 py-2.5 sm:p-5">
-      <nav className="max-w-7xl mx-auto bg-black/20 backdrop-blur-md border border-white/10 flex items-center justify-between gap-2 rounded-full px-3 sm:px-6 py-1.5 sm:py-2 text-white shadow-lg">
+      <nav className="relative max-w-7xl mx-auto bg-black/25 backdrop-blur-md border border-white/20 flex items-center justify-between gap-2 rounded-full px-3 sm:px-6 py-1.5 sm:py-2 text-white shadow-[0_8px_30px_rgba(255,255,255,0.06)]">
+        {/* ❄️ পিল ন্যাভবারের ভেতরে ও কিনারায় সূক্ষ্ম উইন্টার ফ্রস্ট ও তুষারকণা */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 rounded-full overflow-hidden"
+        >
+          {/* ওপরের আইসি শিমার লাইন */}
+          <div className="absolute inset-x-8 top-0 h-px bg-linear-to-r from-transparent via-white/60 to-transparent" />
+
+          {/* পিলের ভেতরে ঝরে পড়া সূক্ষ্ম তুষারকণা */}
+          {PILL_SNOW.map((flake) => (
+            <motion.span
+              key={flake.id}
+              style={{
+                left: flake.left,
+                width: flake.size,
+                height: flake.size,
+              }}
+              animate={{
+                y: [-6, 56],
+                x: [0, flake.drift, 0],
+                opacity: [0, 0.85, 0.6, 0],
+              }}
+              transition={{
+                duration: flake.duration,
+                delay: flake.delay,
+                repeat: Infinity,
+                ease: "linear",
+              }}
+              className="absolute top-0 rounded-full bg-white shadow-[0_0_5px_#ffffff]"
+            />
+          ))}
+
+          {/* নিচের বর্ডারে হালকা বরফের আভা */}
+          <div className="absolute inset-x-10 bottom-0 h-px bg-linear-to-r from-transparent via-white/45 to-transparent" />
+        </div>
+
         {/* Logo + Clean Minimal Brand Tag */}
         <Link
           href="/"
           onClick={() => setIsOpen(false)}
-          className="flex items-center gap-2 sm:gap-3.5 group min-w-0 shrink"
+          className="relative z-10 flex items-center gap-2 sm:gap-3.5 group min-w-0 shrink"
         >
           <Image
             src="/images/logo.png"
@@ -72,10 +114,10 @@ export default function Navbar() {
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <span className="h-4 sm:h-5 w-px bg-white/25 shrink-0" />
             <div className="flex flex-col leading-none min-w-0">
-              <span className="text-[9.5px] sm:text-[11px] lg:text-xs font-mono font-bold tracking-[0.14em] sm:tracking-[0.22em] uppercase bg-linear-to-r from-cyan-300 via-white to-cyan-200 bg-clip-text text-transparent group-hover:from-cyan-200 group-hover:to-cyan-400 transition-all truncate">
+              <span className="text-[9.5px] sm:text-[11px] lg:text-xs font-mono font-bold tracking-[0.14em] sm:tracking-[0.22em] uppercase bg-linear-to-r from-cyan-200 via-white to-cyan-100 bg-clip-text text-transparent group-hover:from-white group-hover:to-cyan-300 transition-all truncate">
                 Computer Solutions
               </span>
-              <span className="hidden lg:block text-[9px] font-mono tracking-[0.18em] text-white/60 uppercase mt-1 truncate">
+              <span className="hidden lg:block text-[9px] font-mono tracking-[0.18em] text-white/65 uppercase mt-1 truncate">
                 Sales · Repair · Cyber Cafe
               </span>
             </div>
@@ -83,8 +125,8 @@ export default function Navbar() {
         </Link>
 
         {/* Desktop & Tablet Menu */}
-        <div className="hidden md:flex items-center gap-5 lg:gap-7 text-sm font-medium shrink-0">
-          <Link href="/" className="hover:text-cyan-300 transition">
+        <div className="relative z-10 hidden md:flex items-center gap-5 lg:gap-7 text-sm font-medium shrink-0">
+          <Link href="/" className="hover:text-cyan-200 transition">
             Home
           </Link>
 
@@ -99,11 +141,11 @@ export default function Navbar() {
               onClick={() =>
                 setDropdown(dropdown === "services" ? null : "services")
               }
-              className="flex items-center gap-1 hover:text-cyan-300 transition py-2 cursor-pointer"
+              className="flex items-center gap-1 hover:text-cyan-200 transition py-2 cursor-pointer"
             >
               <span>Services</span>
               <ChevronDown
-                className={`w-4 h-4 transition-transform ${dropdown === "services" ? "rotate-180 text-cyan-300" : ""}`}
+                className={`w-4 h-4 transition-transform ${dropdown === "services" ? "rotate-180 text-cyan-200" : ""}`}
               />
             </button>
             <AnimatePresence>
@@ -112,7 +154,7 @@ export default function Navbar() {
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: 10 }}
-                  className="absolute top-full left-1/2 -translate-x-1/2 lg:left-0 lg:translate-x-0 w-64 bg-slate-950/95 backdrop-blur-xl border border-white/15 rounded-2xl p-2 shadow-2xl flex flex-col gap-1"
+                  className="absolute top-full left-1/2 -translate-x-1/2 lg:left-0 lg:translate-x-0 w-64 bg-slate-950/95 backdrop-blur-xl border border-white/20 rounded-2xl p-2 shadow-2xl flex flex-col gap-1"
                 >
                   {servicePages.map((item) => {
                     const Icon = item.icon;
@@ -153,11 +195,11 @@ export default function Navbar() {
               onClick={() =>
                 setDropdown(dropdown === "explore" ? null : "explore")
               }
-              className="flex items-center gap-1 hover:text-cyan-300 transition py-2 cursor-pointer"
+              className="flex items-center gap-1 hover:text-cyan-200 transition py-2 cursor-pointer"
             >
               <span>Explore</span>
               <ChevronDown
-                className={`w-4 h-4 transition-transform ${dropdown === "explore" ? "rotate-180 text-cyan-300" : ""}`}
+                className={`w-4 h-4 transition-transform ${dropdown === "explore" ? "rotate-180 text-cyan-200" : ""}`}
               />
             </button>
             <AnimatePresence>
@@ -166,7 +208,7 @@ export default function Navbar() {
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: 10 }}
-                  className="absolute top-full right-0 lg:left-0 lg:right-auto w-44 bg-slate-950/95 backdrop-blur-xl border border-white/15 rounded-2xl p-2 shadow-2xl flex flex-col gap-1 text-xs"
+                  className="absolute top-full right-0 lg:left-0 lg:right-auto w-44 bg-slate-950/95 backdrop-blur-xl border border-white/20 rounded-2xl p-2 shadow-2xl flex flex-col gap-1 text-xs"
                 >
                   {homeSections.map((sec) => (
                     <Link
@@ -185,7 +227,7 @@ export default function Navbar() {
         </div>
 
         {/* Action Buttons */}
-        <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
+        <div className="relative z-10 flex items-center gap-1.5 sm:gap-3 shrink-0">
           {/* 📱 Mobile Contact Icon Only */}
           <Link
             href="/contact"
@@ -248,7 +290,7 @@ export default function Navbar() {
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
-            className="md:hidden mt-2 mx-auto max-w-lg bg-slate-950/95 backdrop-blur-2xl border border-white/15 rounded-2xl p-4 flex flex-col gap-2.5 max-h-[82vh] overflow-y-auto text-white shadow-2xl"
+            className="md:hidden mt-2 mx-auto max-w-lg bg-slate-950/95 backdrop-blur-2xl border border-white/20 rounded-2xl p-4 flex flex-col gap-2.5 max-h-[82vh] overflow-y-auto text-white shadow-2xl"
           >
             <Link
               href="/"
