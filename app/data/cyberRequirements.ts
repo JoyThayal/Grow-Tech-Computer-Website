@@ -12,7 +12,7 @@ export interface ServiceRequirement {
 export const cyberServiceRequirements: ServiceRequirement[] = [
   // ================= SEASONAL & SPECIAL PORTAL =================
   {
-    keywords: ["seasonal", "custom form / portal inquiry"],
+    keywords: ["custom form / portal inquiry"],
     title: "Seasonal / Special Portal — General Checklist",
     items: [
       {
@@ -26,6 +26,25 @@ export const cyberServiceRequirements: ServiceRequirement[] = [
       {
         type: "Bank & Photo",
         documents: "Bank Passbook Copy & 1 Passport Size Photo",
+      },
+    ],
+  },
+  {
+    keywords: ["bharsha", "yuva shakti"],
+    title: "BHARSHA (Yuva Shakti) Scheme — Required Documents",
+    items: [
+      {
+        type: "Applicant's Documents",
+        documents:
+          "Aadhaar Card, PAN Card, Voter ID Card, Educational Marksheet & Certificate, Passport Size Picture",
+      },
+      {
+        type: "Father's Documents",
+        documents: "Aadhaar Card, Voter ID Card",
+      },
+      {
+        type: "Mother's Documents",
+        documents: "Aadhaar Card, Voter ID Card",
       },
     ],
   },
@@ -230,7 +249,7 @@ export const cyberServiceRequirements: ServiceRequirement[] = [
     ],
   },
 
-  // ================= VOTER ID SERVICES (DEMO) =================
+  // ================= VOTER ID SERVICES =================
   {
     keywords: ["apply for new voter id card"],
     title: "New Voter ID Application — Required Documents",
@@ -291,7 +310,7 @@ export const cyberServiceRequirements: ServiceRequirement[] = [
     ],
   },
 
-  // ================= RATION CARD SERVICES (DEMO) =================
+  // ================= RATION CARD SERVICES =================
   {
     keywords: ["apply for new ration card"],
     title: "New Ration Card Application — Required Documents",
@@ -347,7 +366,7 @@ export const cyberServiceRequirements: ServiceRequirement[] = [
     ],
   },
 
-  // ================= PROPERTY SERVICES (DEMO) =================
+  // ================= PROPERTY SERVICES =================
   {
     keywords: [
       "property tax — municipal area",
@@ -399,7 +418,7 @@ export const cyberServiceRequirements: ServiceRequirement[] = [
     ],
   },
 
-  // ================= TRADE LICENSE SERVICES (DEMO) =================
+  // ================= TRADE LICENSE SERVICES =================
   {
     keywords: [
       "new trade license application (municipal)",
@@ -421,8 +440,8 @@ export const cyberServiceRequirements: ServiceRequirement[] = [
         documents: "Shop Name, Business Type & Contact Number",
       },
       {
-        type: "Mutetion Details",
-        documents: "Mutetion Certificate",
+        type: "Mutation Details",
+        documents: "Mutation Certificate",
       },
     ],
   },
@@ -481,7 +500,7 @@ export const cyberServiceRequirements: ServiceRequirement[] = [
     ],
   },
 
-  // ================= CERTIFICATE SERVICES (DEMO) =================
+  // ================= CERTIFICATE SERVICES =================
   {
     keywords: ["new birth certificate application"],
     title: "New Birth Certificate Application — Required Documents",
@@ -516,6 +535,28 @@ export const cyberServiceRequirements: ServiceRequirement[] = [
       {
         type: "Parents' ID",
         documents: "Mother's & Father's Aadhaar Card & Mobile Number",
+      },
+    ],
+  },
+  {
+    keywords: ["old birth certificate to digital", "dob digitization"],
+    title: "Old Birth Certificate to Digital — Required Documents",
+    items: [
+      {
+        type: "Applicant's Identity Proof",
+        documents: "Aadhaar Card",
+      },
+      {
+        type: "Applicant's Birth Proof",
+        documents: "Birth Certificate / Discharge Certificate",
+      },
+      {
+        type: "Father's Documents",
+        documents: "Aadhaar Card",
+      },
+      {
+        type: "Mother's Documents",
+        documents: "Aadhaar Card",
       },
     ],
   },

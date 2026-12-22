@@ -35,16 +35,11 @@ export const cyberCategories: CyberCategory[] = [
     tag: "⚡ LIMITED TIME / LIVE",
     timing: "Live When Active",
     services: [
-      // {
-      //   name: "Special Government Scholarship Form",
-      //   price: "₹100",
-      //   status: "seasonal",
-      // },
-      // {
-      //   name: "Seasonal Admission / Recruitment Portal",
-      //   price: "₹150",
-      //   status: "seasonal",
-      // },
+      {
+        name: "BHARSHA (Yuva Shakti) Scheme Form / Guidance",
+        price: "₹100",
+        status: "seasonal",
+      },
     ],
   },
   {
@@ -59,8 +54,14 @@ export const cyberCategories: CyberCategory[] = [
       { name: "Aadhaar Address Update", price: "₹150" },
       { name: "Aadhaar Email Update", price: "₹120" },
       { name: "Aadhaar PVC Card Order", price: "₹120" },
-      { name: "Aadhaar Seva Kendra Appointment For New Aadhaar Creation", price: "₹30" },
-      { name: "Aadhaar Seva Kendra Appointment For Demographic Update", price: "₹30" },
+      {
+        name: "Aadhaar Seva Kendra Appointment For New Aadhaar Creation",
+        price: "₹30",
+      },
+      {
+        name: "Aadhaar Seva Kendra Appointment For Demographic Update",
+        price: "₹30",
+      },
     ],
   },
   {
@@ -141,6 +142,10 @@ export const cyberCategories: CyberCategory[] = [
     services: [
       { name: "New Birth Certificate Application", price: "₹150" },
       { name: "Delayed Birth Certificate Application", price: "₹200" },
+      {
+        name: "Old Birth Certificate to Digital (DOB Digitization)",
+        price: "₹75",
+      },
       { name: "Death Certificate Application", price: "₹150" },
       { name: "Delayed Death Certificate Application", price: "₹200" },
     ],

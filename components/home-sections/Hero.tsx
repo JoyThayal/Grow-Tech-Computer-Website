@@ -65,7 +65,7 @@ export default function HeroSection() {
       {/* ❄️ হিরো উইন্টার ওয়ান্ডারল্যান্ড ব্যাকগ্রাউন্ড ও অবজেক্টস (pointer-events-none) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 overflow-hidden z-[1] select-none"
+        className="pointer-events-none absolute inset-0 overflow-hidden z-1 select-none"
       >
         {/* ✨ আকাশের ঝিকমিকে তারা */}
         {HERO_STARS.map((star, idx) => (
